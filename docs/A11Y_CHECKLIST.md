@@ -17,4 +17,4 @@ physical device.
 8. Every interactive element has a Ukrainian, meaningful label; none is read
    only as “button” or as an unexplained English identifier.
 
-Record the physical-device VoiceOver result in the relevant task handoff.
+Record the physical-device VoiceOver result in the test notes for the build.

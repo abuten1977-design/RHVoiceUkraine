@@ -22,10 +22,10 @@ enum RHVoiceSharedSettings {
     static let wordGapKey = "wordGap"
     static let pitchKey = "pitch"
     // Opt-in запис прочитаного тексту в RHVoiceDebug.log у Release-збірках
-    // (діагностика дат/чисел у тестерів без кабеля). За замовчуванням вимкнено.
+    // (діагностика дат/чисел на пристроях без кабеля). За замовчуванням вимкнено.
     static let extendedDiagnosticsKey = "extendedDiagnostics"
     // «Читати дати словами»: увімкнено за замовчуванням; вимкнено — повні дати
-    // лишаються цифрами (запит тестерів, build 189). Відсутність ключа = true.
+    // лишаються цифрами (build 189). Відсутність ключа = true.
     static let datesAsWordsKey = "datesAsWords"
     static let timeAsWordsKey = "timeAsWords"
     // «Розгортати скорочення»: відсутність ключа = увімкнено. Це окрема
@@ -38,7 +38,7 @@ enum RHVoiceSharedSettings {
     static let abbreviationDictionaryEnabledKey = "abbreviationDictionaryEnabled"
     // «Читати дроби словами»: 1/2 -> «одна друга». Увімкнено за замовчуванням.
     // Вимкнено — коса риска читається як раніше, словом «дріб».
-    // Рішення Андрія 28.09.2026: потрібен окремий вимикач, бо коса риска
+    // Рішення 28.09.2026: потрібен окремий вимикач, бо коса риска
     // не завжди дріб (навчальний рік 2024/2025, розмір такту 3/4, адреса 12/3).
     static let slashFractionsAsWordsKey = "slashFractionsAsWords"
     static let settingsChangedNotificationName = "com.rhvoice.UkrainianVoices.sharedSettingsChanged"
@@ -78,14 +78,14 @@ enum RHVoicePhoneNumberReadingMode: String, CaseIterable {
 /// break_handler::enter). `.none` means "emit no `<break>` at all" — there is
 /// no `strength="none"` tag.
 ///
-/// ФАКТ (task-226 round 2): у UI лишились тільки ДВА положення, не чотири.
+/// ФАКТ (збірка 226): у UI лишились тільки ДВА положення, не чотири.
 /// `weak`/`x-weak` дають `break_default` (`ssml.hpp:351-354`), яке
 /// `language::get_word_break` (`core/language.cpp:1399-1415`) не повертає
 /// взагалі — рішення йде дереву `phrasing_dtree`, тобто ефект НІЧИМ не
 /// відрізняється від відсутності тега. Це положення видалено обґрунтовано.
 ///
 /// «Довга» (`strong`/`x-strong` → `break_sentence`, `ssml.hpp:357-360`) видалено
-/// НЕ з цієї причини. ВИПРАВЛЕНО (task-226 round 3): попередній висновок, що
+/// НЕ з цієї причини. ВИПРАВЛЕНО (збірка 226): попередній висновок, що
 /// `document::add_break` на `break_sentence` (`core/document.hpp:434-438`)
 /// «обриває речення без паузи», був НЕВІРНИЙ. `add_break` дійсно викликає лише
 /// `finish_sentence()` і сам не створює команду паузи — але наступний текст
@@ -558,7 +558,7 @@ final class RHVoiceSharedSettingsSnapshotCache {
     /// under a millisecond, so a changed accelerator/speed applies on the very next
     /// utterance — the behaviour builds up to 157 had. On a wedged container (the
     /// macOS 26 unauthorised-group hang) the read is abandoned after `timeout` and
-    /// the last cached value is used, so the voice never freezes (task-086's goal).
+    /// the last cached value is used, so the voice never freezes.
     func snapshotRefreshingNow(timeout: TimeInterval = 0.2) -> RHVoiceSharedSettingsSnapshot {
         let semaphore = DispatchSemaphore(value: 0)
         queue.async { [weak self] in

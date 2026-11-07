@@ -200,7 +200,7 @@ Andriy Butenko
 
 ## 🙏 Подяки
 
-- **RHVoice project** - за чудовий TTS движок
+- **RHVoice project** - за чудовий TTS-рушій
 - **Polish rhvoice-ee project** - за приклад VoiceOver інтеграції
 - **UkrainianReader project** - за українські голоси
 

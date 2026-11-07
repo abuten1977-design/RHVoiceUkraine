@@ -231,7 +231,7 @@ final class VoiceDownloadManager: ObservableObject {
                 let message = String(format: NSLocalizedString("Голоси переопубліковано: %@. Перевірте самоперевірку.", comment: ""), String(catalog.descriptors.count))
                 self?.statusMessage = message
                 // Без анонсу VoiceOver мовчить після натискання кнопки —
-                // результат видно лише оком (аудит Даші, збірка 206, п.3).
+                // результат видно лише оком (аудит доступності, збірка 206).
                 self?.announceForScreenReader(message)
             } catch {
                 let message = String(format: NSLocalizedString("Не вдалося полагодити голоси: %@", comment: ""), error.localizedDescription)

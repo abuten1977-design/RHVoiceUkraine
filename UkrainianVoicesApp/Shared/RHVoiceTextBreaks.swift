@@ -108,7 +108,7 @@ enum RHVoiceTextBreaks {
     /// characters and surrounding whitespace) means "this is a VoiceOver role
     /// spoken as its own `<s>` right after the element name — insert the
     /// sentence pause before it too". INCOMPLETE by design: only words
-    /// actually measured on Андрій's device belong here. Extend as new
+    /// actually measured on a real device belong here. Extend as new
     /// measurements come in (added "Кнопка" 2026-09-05, iPhone 17, iOS 27.0).
     ///
     /// Джерело формулювань (прочитано на Маку 2026-09-05, звірено вручну):
@@ -116,11 +116,11 @@ enum RHVoiceTextBreaks {
     /// `System/Library/AccessibilityBundles/UIKit.axbundle/uk.lproj/Accessibility.strings`,
     /// ключі `trait.*`. Сюди внесені ЛИШЕ слова-ТИПИ елемента. Слова-стани з тієї
     /// самої таблиці (Вибрано, Не увімкнено, Регульований, Відтворює звук …) свідомо
-    /// НЕ внесені: скарга Андрія саме про злиття «назва + тип», а не про стан.
+    /// НЕ внесені: дефект саме про злиття «назва + тип», а не про стан.
     /// «Вкладка», «Прапорець», «Текстове поле» НЕ вгадуються: суцільний перегляд
     /// усіх axbundle цього runtime не знайшов їх як загальносистемні слова.
     ///
-    /// `RHVoicePipelineSplitter` (task-226 round 5) не ставить межу фрагмента
+    /// `RHVoicePipelineSplitter` (збірка 226) не ставить межу фрагмента
     /// одразу після `<break .../>` незалежно від довжини слова ролі чи його
     /// власної крапки — тег лишається на початку фрагмента разом із
     /// наступним словом, а не в хвості попереднього, де ФАКТ 4
@@ -157,7 +157,7 @@ enum RHVoiceTextBreaks {
     /// itself emit a pause command, but DOES end the sentence early, and
     /// `language::insert_pauses` (`core/language.cpp:1827-1838`) puts a `pau`
     /// segment at the start and end of every sentence — so `strong` would
-    /// still produce an audible pause here (task-226 round 3 correction of an
+    /// still produce an audible pause here (build 226 correction of an
     /// earlier, wrong "no pause at all" claim). It is left unused in THIS
     /// function anyway: forcing an early sentence end changes phrasing/prosody
     /// for the fragment split downstream (`RHVoicePipelineSplitter`) in ways
@@ -243,7 +243,7 @@ enum RHVoiceTextBreaks {
     /// punctuation matters in practice: a role word landing as the last `<s>`
     /// can pick up a sentence-final period from upstream text assembly (e.g.
     /// "Кнопка."), and without stripping it here that period alone made the
-    /// comparison miss an otherwise-exact role word (task-226 round 3).
+    /// comparison miss an otherwise-exact role word (build 226).
     private static func normalizedRoleComparisonText(_ text: String) -> String {
         let withoutTags = text.replacingOccurrences(of: #"<[^>]+>"#, with: "", options: .regularExpression)
         let visibleScalars = withoutTags.unicodeScalars.filter { !invisibleFormattingScalars.contains($0) }

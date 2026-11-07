@@ -1,7 +1,7 @@
 import XCTest
 
 final class RHVoiceTextBreaksTests: XCTestCase {
-    // Живий замір VoiceOver, iPhone 17, iOS 27.0, 05.09.2026 (task-226): назва
+    // Живий замір VoiceOver, iPhone 17, iOS 27.0, 05.09.2026 (збірка 226): назва
     // елемента і слово ролі приходять як два окремих <s>, без коми між ними.
     private let capturedRoleWordSSML = "<speak><prosody rate=\"219.99995%\"><s><lang xml:lang=\"uk-UA\">Файли GIF і наклейки</lang></s><s><lang xml:lang=\"uk-UA\">Кнопка</lang></s></prosody></speak>"
 
@@ -33,7 +33,7 @@ final class RHVoiceTextBreaksTests: XCTestCase {
         XCTAssertEqual(result, ssml)
     }
 
-    // task-226 round 2, ФАКТ/ВИСНОВОК: роль перевіряється лише щодо ОСТАННЬОГО
+    // Збірка 226, ФАКТ/ВИСНОВОК: роль перевіряється лише щодо ОСТАННЬОГО
     // <s> у запиті. Три речення, роль — друге (не останнє) — паузи бути не
     // повинно, інакше ми паузимо будь-яке випадкове співпадіння тексту з
     // роллю всередині довгого тексту.
@@ -55,7 +55,7 @@ final class RHVoiceTextBreaksTests: XCTestCase {
         XCTAssertFalse(result.contains("<break"))
     }
 
-    // task-226 round 7, п.5: a leading empty `<s></s>` must not count as a
+    // Build 226: a leading empty `<s></s>` must not count as a
     // sentence block either — otherwise "Кнопка" looks like the second of
     // two blocks (an empty one and itself) and gets a pause inserted before
     // it, even though there is really only ONE actual sentence here. That
@@ -72,7 +72,7 @@ final class RHVoiceTextBreaksTests: XCTestCase {
 
     // Список ролей має працювати не лише на «Кнопка»: перевіряємо друге слово
     // з таблиці trait.* і невидиму мітку U+200E, яку VoiceOver реально шле.
-    // task-226 round 2: функція більше не приймає силу ззовні — завжди medium
+    // Збірка 226: функція більше не приймає силу ззовні — завжди medium
     // (ФАКТ 2/3: weak і strong не дають робочої паузи, див. коментар над
     // insertPauseBeforeRoleWordSentence).
     func testPauseInsertedForAnotherRoleWordWithInvisibleMark() {
@@ -97,7 +97,7 @@ final class RHVoiceTextBreaksTests: XCTestCase {
         XCTAssertTrue(result.contains("<break strength='medium'/><s>Поле пошуку</s>"))
     }
 
-    // task-226 round 3, п.5: назва ролі приходить з крапкою на кінці ("Кнопка.")
+    // Збірка 226: назва ролі приходить з крапкою на кінці ("Кнопка.")
     // — без обрізання пунктуації порівняння не спрацьовувало і пауза зникала.
     func testPauseInsertedWhenRoleWordHasTrailingPeriod() {
         let ssml = "<speak><s>Файли GIF і наклейки</s><s>Кнопка.</s></speak>"
@@ -106,7 +106,7 @@ final class RHVoiceTextBreaksTests: XCTestCase {
         XCTAssertTrue(result.contains("<break strength='medium'/><s>Кнопка.</s>"))
     }
 
-    // task-226 round 3, п.7: роль не останнім реченням — паузи бути не
+    // Збірка 226: роль не останнім реченням — паузи бути не
     // повинно (див. testNoPauseWhenRoleWordIsNotTheLastSentence), АЛЕ й
     // склейки слів через відкинуті <s> теги теж бути не повинно (п.1):
     // це саме речення потім іде до RHVoicePipelineSplitter.
@@ -121,7 +121,7 @@ final class RHVoiceTextBreaksTests: XCTestCase {
         XCTAssertFalse(joined.contains("КнопкаЩе"))
     }
 
-    // task-226 round 3, п.7: .none і wordGap=0 не повинні породжувати жодного
+    // Збірка 226: .none і wordGap=0 не повинні породжувати жодного
     // тега паузи взагалі (ранній guard у applyPunctuationAndWordGapBreaks).
     func testNoStrengthAndNoWordGapProducesNoBreakTags() {
         let input = "Привіт, світе. Як справи?"
@@ -153,14 +153,14 @@ final class RHVoiceTextBreaksTests: XCTestCase {
     // навчиться зберігати <s> на межі речень, ФАКТ 3 (document::add_break на
     // break_sentence НЕ створює паузу) означає, що ця пауза тихо зникне — цей
     // тест мусить впасти першим, коли таке станеться.
-    // task-226 round 3, п.6: старий вхід (capturedRoleWordSSML) не містив
+    // Збірка 226: старий вхід (capturedRoleWordSSML) не містив
     // жодної крапки чи коми, тому розбивався на ОДИН фрагмент і не перевіряв
     // нічого небезпечного — вся ця перевірка проходила б і без фіксу п.1.
     // Новий вхід: довга назва елемента з крапкою в кінці, достатня, щоб
     // RHVoicePipelineSplitter реально розрізав текст на КІЛЬКА фрагментів, і
     // щоб слово ролі не приклеїлось до попереднього слова на межі розрізу.
     //
-    // task-226 round 4, п.4: слово ролі тут навмисно ДОВГЕ ("Зображення",
+    // Збірка 226: слово ролі тут навмисно ДОВГЕ ("Зображення",
     // 10 символів) — з коротким "Кнопка" (6 символів) старе, ще не
     // виправлене злиття `mergeSmallPipelineFragments` уже клеїло фрагмент з
     // паузою до сусіднього просто за правилом "менше 10 символів", і тест був
@@ -170,7 +170,7 @@ final class RHVoiceTextBreaksTests: XCTestCase {
         + "Довге поле для перевірки розбиття тексту на кілька фрагментів у пайплайні синтезу мовлення."
         + "</lang></s><s><lang xml:lang=\"uk-UA\">Зображення</lang></s></prosody></speak>"
 
-    // task-226 round 7: the break tag inserted before "Зображення" (10 real
+    // Build 226: the break tag inserted before "Зображення" (10 real
     // characters — not under the 10-char merge threshold) lands right at the
     // natural sentence-fragment boundary, with no text before it WITHIN that
     // fragment (FACT 5). It is now deleted by `removeOrphanedBreakTags`
@@ -195,8 +195,8 @@ final class RHVoiceTextBreaksTests: XCTestCase {
         XCTAssertFalse(fragments.joined().contains("<break"), "the tag has no text before it in its own fragment (FACT 5) and must be deleted, not left dangling")
     }
 
-    // task-226 round 5, головний тест заходу. `testRoleWordPauseSurvivesPipelineSplitter`
-    // вище перевіряє "Зображення" БЕЗ крапки в кінці — а критик заміряв, що
+    // Збірка 226, головний тест цієї правки. `testRoleWordPauseSurvivesPipelineSplitter`
+    // вище перевіряє "Зображення" БЕЗ крапки в кінці — а заміри показали, що
     // саме роль З ВЛАСНОЮ крапкою (як реально приходить від VoiceOver) губила
     // паузу в 289 з 624 виміряних випадків, бо старий сторож
     // `mustMergeForBreakTag` дивився, чи закінчується НАСТУПНИЙ фрагмент
@@ -209,7 +209,7 @@ final class RHVoiceTextBreaksTests: XCTestCase {
             + "</lang></s><s><lang xml:lang=\"uk-UA\">\(role).</lang></s></prosody></speak>"
     }
 
-    // task-226 round 7: same mechanism as `testRoleWordPauseSurvivesPipelineSplitter`
+    // Build 226: same mechanism as `testRoleWordPauseSurvivesPipelineSplitter`
     // above — "Зображення." (11 real characters incl. the period, still not
     // under the 10-char merge threshold) lands the break tag at a fragment
     // boundary with nothing before it in that fragment (FACT 5), so it is
@@ -227,10 +227,10 @@ final class RHVoiceTextBreaksTests: XCTestCase {
         XCTAssertFalse(fragments.joined().contains("<break"), "the tag has no text before it in its own fragment (FACT 5) and must be deleted, not left dangling")
     }
 
-    // task-226 round 5, п.2 тестів: та сама перевірка для кількох слів ролі
+    // Збірка 226: та сама перевірка для кількох слів ролі
     // різної довжини, щоб не лишити фікс прив'язаним лише до одного слова.
     //
-    // task-226 round 7: whether the tag survives now depends on role-word
+    // Build 226: whether the tag survives now depends on role-word
     // length. "Кнопка." (7 real chars) is under the 10-char small-fragment
     // merge threshold, so it still gets glued onto the preceding fragment —
     // WITH the break tag, which then has real text on both sides and
@@ -270,14 +270,14 @@ final class RHVoiceTextBreaksTests: XCTestCase {
         }
     }
 
-    // task-226 round 5, п.3 тестів: сторож проти повторення проблеми 2 —
+    // Збірка 226: сторож проти повторення проблеми 2 —
     // «Проміжок між словами» не повинен розростити перший фрагмент. Той самий
     // текст, з увімкненим проміжком (50) і без нього (0), мусить дати
     // однакову кількість фрагментів і однакову довжину першого фрагмента:
-    // критик заміряв на 3000 реальних текстах, що зі старим кодом середня
+    // замір на 3000 реальних текстах показав, що зі старим кодом середня
     // довжина першого фрагмента зростала з 25 до 256 символів.
     func testWordGapDoesNotChangeFragmentCountOrFirstFragmentLength() {
-        // task-226 round 6: the previous string ("Один два три ...") did not
+        // Build 226: the previous string ("Один два три ...") did not
         // fail even on pre-fix code — it did not actually guard anything.
         // This one has no punctuation at all until the very end, so every
         // inter-word gap in the priority-first window gets a word-gap break.
@@ -290,7 +290,7 @@ final class RHVoiceTextBreaksTests: XCTestCase {
         )
         let withGap = RHVoicePipelineSplitter.pipelineFragments(from: withWordGap)
 
-        // task-226 round 6, ФАКТ (замір на цьому вході): з увімкненим
+        // Збірка 226, ФАКТ (замір на цьому вході): з увімкненим
         // проміжком тег стоїть ПЕРЕД буквально кожним міжслівним пробілом —
         // отже БУДЬ-ЯКИЙ кандидат на розріз у вікні 15…30 символів межує з
         // тегом з одного боку. Розрізати там означає або загубити паузу
@@ -311,7 +311,7 @@ final class RHVoiceTextBreaksTests: XCTestCase {
         XCTAssertLessThanOrEqual(withGap.count, baseline.count, "word gap must never force MORE fragments than the plain text")
     }
 
-    // task-226 round 7, тест 1 сторожа: критик заміряв, що вмикання паузи
+    // Збірка 226, тест 1 сторожа: замір показав, що вмикання паузи
     // «Звичайна» (без жодної зміни тексту) каскадно склеювало фрагменти —
     // КОЖНЕ речення закінчується тегом паузи, і старе правило
     // "merge fragment ending in a break tag into the next one" ланцюжком
@@ -339,7 +339,7 @@ final class RHVoiceTextBreaksTests: XCTestCase {
         )
     }
 
-    // task-226 round 7, тест 2 сторожа: критик заміряв, що вмикання
+    // Збірка 226, тест 2 сторожа: замір показав, що вмикання
     // проміжку 50 (текст без жодного розділового знака) відкидало
     // ПРІОРИТЕТНИЙ перший розріз узагалі — тег стоїть перед кожним
     // міжслівним пробілом, і стара відбраковка кандидата (`isSplitCandidateAdjacentToBreakTag`)
@@ -365,7 +365,7 @@ final class RHVoiceTextBreaksTests: XCTestCase {
         )
     }
 
-    // task-226 round 6, головний інваріант заходу: жоден фрагмент, що йде до
+    // Збірка 226, головний інваріант: жоден фрагмент, що йде до
     // движка, не повинен мати тег <break .../> ані першим, ані останнім
     // вмістом — з обох боків мусить бути непорожній текст У ТОМУ Ж фрагменті.
     // FACT 4 (core/language.cpp:1437-1442): немає тексту ПІСЛЯ тега в цьому ж
@@ -394,8 +394,8 @@ final class RHVoiceTextBreaksTests: XCTestCase {
 
         // Довжина назви елемента навмисно ≈25 символів — саме те вікно
         // (15…30), де `priorityFirstFragmentSplitIndex` шукає кандидата на
-        // розріз, і саме цей розмір критик заміряв як проблемний для 56
-        // випадків у четвертому/п'ятому заходах.
+        // розріз, і саме цей розмір заміри показали як проблемний
+        // (56 випадків).
         let titleAboutTwentyFiveChars = "Кнопка для швидкого старту"
         for role in RHVoiceTextBreaks.roleWordsRequiringPauseBeforeLastSentence {
             let ssml = "<speak><prosody rate=\"219.99995%\"><s><lang xml:lang=\"uk-UA\">"
@@ -421,7 +421,7 @@ final class RHVoiceTextBreaksTests: XCTestCase {
             )
         ))
 
-        // task-226 round 7: шість речень з увімкненою паузою «Звичайна» —
+        // Збірка 226: шість речень з увімкненою паузою «Звичайна» —
         // саме той вхід, де старе правило злиття "фрагмент, що кінчається
         // тегом паузи" каскадно зливало все в один шматок.
         let sixSentences = (1...6).map { "Це речення номер \($0) містить достатньо слів для перевірки." }
@@ -436,7 +436,7 @@ final class RHVoiceTextBreaksTests: XCTestCase {
             )
         ))
 
-        // task-226 round 7, п.5: порожнє перше речення не повинно
+        // Збірка 226: порожнє перше речення не повинно
         // рахуватись як окремий блок — інакше фрагмент, що йде до движка,
         // починається з тега паузи без тексту перед ним у тому ж фрагменті.
         scenarios.append((

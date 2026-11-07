@@ -97,7 +97,7 @@ final class RHVoiceSharedSettingsSnapshotCacheTests: XCTestCase {
     }
 }
 
-// task-226 round 3, ФАКТ (ssml.hpp:345): break_handler defaults to
+// Build 226, ФАКТ (ssml.hpp:345): break_handler defaults to
 // break_phrase BEFORE reading the `strength` attribute, so build ≤225's
 // `<break time='…ms'/>` (no `strength` attribute) already produced a real
 // pause — only the requested duration was ignored. Migration therefore keys
@@ -146,7 +146,7 @@ final class RHVoicePauseStrengthMigrationTests: XCTestCase {
         )
     }
 
-    // task-226 round 3: build ≤225's ACTUAL snapshot file (schemaVersion 1) has
+    // Build 226: build ≤225's ACTUAL snapshot file (schemaVersion 1) has
     // no `sentencePauseStrength` key at all — this decode path, not just
     // `resolved(from:...)`, is what a real upgrading user's value migrates
     // through.

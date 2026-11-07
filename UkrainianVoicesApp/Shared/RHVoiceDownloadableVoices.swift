@@ -3,14 +3,14 @@ import Foundation
 /// Завантажувані голоси (не вбудовані в бандл). Дані лежать в App Group:
 /// <container>/DownloadedVoices/voices/<id>/ — розпакований голос RHVoice
 /// (voice.info, voice.params, 16000/, 24000/) плюс наш meta.json.
-/// Движок підхоплює їх через params.resource_paths (офіційний механізм RHVoice),
-/// тому пересборка бандла не потрібна — лише переініціалізація движка.
+/// Рушій підхоплює їх через params.resource_paths (офіційний механізм RHVoice),
+/// тому перезбирати бандл не потрібно — лише переініціалізувати рушій.
 enum RHVoiceDownloadableVoices {
     static let rootFolderName = "DownloadedVoices"
     static let voicesSubfolder = "voices"
     static let metaFileName = "meta.json"
     /// Darwin-нотифікація: склад завантажених голосів змінився (download/delete).
-    /// Слухають: обидва мости RHVoiceEngine (переініціалізація движка)
+    /// Слухають: обидва мости RHVoiceEngine (переініціалізація рушія)
     /// і кеш списку голосів у extension.
     static let downloadedVoicesChangedNotificationName = "com.rhvoice.UkrainianVoices.downloadedVoicesChanged"
     /// Внутрішньопроцесна нотифікація для UI застосунку: оновити список голосів
@@ -31,9 +31,9 @@ enum RHVoiceDownloadableVoices {
     /// voice itself, and an English CMU voice cannot read Cyrillic — so
     /// «Бен» came out as silence and the user heard an unnamed, blank entry.
     /// In Settings → VoiceOver → Speech the same name reads fine, because
-    /// there the Ukrainian voice announces it. Ostap reported the same blank
-    /// rotor entry on 2026-08-31 (build 222) on a different device.
-    /// Decision by Andriy 2026-09-14: Latin everywhere — the app screen and
+    /// there the Ukrainian voice announces it. The same blank rotor entry was
+    /// reported on 2026-08-31 (build 222) on a different device.
+    /// Decision 2026-09-14: Latin everywhere — the app screen and
     /// the system voice list must show ONE name, not two.
     static let humanReadableNames: [String: String] = [
         "bdl": "Ben",
@@ -151,7 +151,7 @@ enum RHVoiceDownloadableVoices {
             )
         }
 
-        // Фолбэк без meta.json: читаємо voice.info (формат key=value).
+        // Запасний варіант без meta.json: читаємо voice.info (формат key=value).
         guard let info = try? String(contentsOf: infoURL, encoding: .utf8) else { return nil }
         var engineName: String?
         var engineLanguage: String?
@@ -177,7 +177,7 @@ enum RHVoiceDownloadableVoices {
 }
 
 /// Кеш списку завантажених голосів для extension: сам скан робить файловий I/O
-/// (containerURL/stat), який на macOS 26 може зависати (урок task-082/086),
+/// (containerURL/stat), який на macOS 26 може зависати (це вже підвішувало голос),
 /// тому гарячі шляхи (speechVoices, resolve голосу) читають лише кешоване
 /// значення, а рескан іде асинхронно на фоновій черзі — при старті та за
 /// Darwin-нотифікацією про зміну складу голосів.
@@ -221,7 +221,7 @@ final class RHVoiceDownloadedVoicesCache {
     }
 
     /// Перше звернення чекає на реальний скан (обмежено timeout), інакше система
-    /// встигає спитати speechVoices ДО завершення асинхронного завантаження кеша
+    /// встигає спитати speechVoices ДО завершення асинхронного завантаження кешу
     /// і «не бачить» завантажені голоси (корінь бага build 191). Далі — без
     /// блокувань: на зависшому контейнері (macOS 26) wait закінчується таймаутом
     /// і повертається останнє відоме значення.

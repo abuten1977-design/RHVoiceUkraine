@@ -1,14 +1,14 @@
 import XCTest
 
-/// Сторож дефекта, найденного 14.09.2026 по отзыву тестера Даниила
-/// (iPhone 12 mini, iOS 26.6.2, сборка 231): после обновления его словари
-/// замен переставали действовать и оживали только после того, как он удалял
-/// записи и создавал такие же заново.
+/// Сторож дефекту, знайденого 14.09.2026
+/// (iPhone 12 mini, iOS 26.6.2, збірка 231): після оновлення словники
+/// замін переставали діяти й оживали лише після того, як користувач видаляв
+/// записи і створював такі самі заново.
 ///
-/// Причина: одна неудачная попытка чтения файла превращалась в ПУСТОЙ словарь,
-/// и при этом подпись файла запоминалась как обработанная. Дальше кэш считал,
-/// что этот файл он уже прочитал, и к нему не возвращался — пользовательские
-/// замены пропадали до тех пор, пока файл не перезапишут руками.
+/// Причина: одна невдала спроба читання файлу перетворювалася на ПОРОЖНІЙ словник,
+/// і при цьому підпис файлу запам'ятовувався як оброблений. Далі кеш вважав,
+/// що цей файл він уже прочитав, і до нього не повертався — користувацькі
+/// заміни зникали доти, доки файл не перезапишуть вручну.
 final class AbbreviationDictionaryCacheTests: XCTestCase {
 
     private let signatureA = AbbreviationDictionaryFileSignature(
@@ -24,7 +24,7 @@ final class AbbreviationDictionaryCacheTests: XCTestCase {
         let decision = cache.apply(loadResult: .success([userEntry]), signature: signatureA, source: "test")
 
         guard case .applied = decision else {
-            return XCTFail("успешное чтение должно применяться, получено: \(decision)")
+            return XCTFail("успішне читання має застосовуватися, отримано: \(decision)")
         }
         XCTAssertTrue(cache.cachedEntriesForTesting.contains(userEntry))
         XCTAssertEqual(cache.cachedSignatureForTesting, signatureA)
@@ -39,13 +39,13 @@ final class AbbreviationDictionaryCacheTests: XCTestCase {
         XCTAssertEqual(decision, .keptPreviousAfterReadFailure)
         XCTAssertTrue(
             cache.cachedEntriesForTesting.contains(userEntry),
-            "ошибка чтения не должна стирать уже известные пользовательские замены"
+            "помилка читання не повинна стирати вже відомі користувацькі заміни"
         )
     }
 
     func testReadFailureDoesNotRememberSignature() {
-        // Самое главное: если запомнить подпись после неудачи, кэш решит, что
-        // файл уже прочитан, и пользовательские замены не вернутся НИКОГДА.
+        // Найголовніше: якщо запам'ятати підпис після невдачі, кеш вирішить, що
+        // файл уже прочитано, і користувацькі заміни не повернуться НІКОЛИ.
         let cache = AbbreviationDictionaryCache()
         cache.apply(loadResult: .success([userEntry]), signature: signatureA, source: "test")
 
@@ -53,23 +53,23 @@ final class AbbreviationDictionaryCacheTests: XCTestCase {
 
         XCTAssertEqual(
             cache.cachedSignatureForTesting, signatureA,
-            "после ошибки чтения подпись обязана остаться прежней, иначе повторной попытки не будет"
+            "після помилки читання підпис мусить лишитися попереднім, інакше повторної спроби не буде"
         )
     }
 
     func testMissingFileIsNotTreatedAsReadFailure() {
-        // «Файла нет» — законный случай: пользовательских замен просто нет.
-        // Он должен применяться как успех, оставляя встроенные замены.
+        // «Файлу немає» — законний випадок: користувацьких замін просто немає.
+        // Він має застосовуватися як успіх, залишаючи вбудовані заміни.
         let cache = AbbreviationDictionaryCache()
         let empty = AbbreviationDictionaryFileSignature(exists: false, modificationDate: nil, size: 0)
 
         let decision = cache.apply(loadResult: .success([]), signature: empty, source: "test")
 
         guard case .applied = decision else {
-            return XCTFail("отсутствие файла — не ошибка чтения, получено: \(decision)")
+            return XCTFail("відсутність файлу — не помилка читання, отримано: \(decision)")
         }
         XCTAssertEqual(cache.cachedSignatureForTesting, empty)
-        XCTAssertFalse(cache.cachedEntriesForTesting.isEmpty, "встроенные замены должны остаться")
+        XCTAssertFalse(cache.cachedEntriesForTesting.isEmpty, "вбудовані заміни мають лишитися")
     }
 
     func testRecoveryAfterFailureWhenFileBecomesReadableAgain() {
@@ -81,15 +81,15 @@ final class AbbreviationDictionaryCacheTests: XCTestCase {
         let decision = cache.apply(loadResult: .success([recovered]), signature: signatureB, source: "test")
 
         guard case .applied = decision else {
-            return XCTFail("после восстановления чтения записи должны примениться")
+            return XCTFail("після відновлення читання записи мають застосуватися")
         }
         XCTAssertTrue(cache.cachedEntriesForTesting.contains(recovered))
         XCTAssertEqual(cache.cachedSignatureForTesting, signatureB)
     }
 
-    // MARK: - Повторная попытка после сбоя (ветка, найденная критиком)
+    // MARK: - Повторна спроба після збою
 
-    /// Ждёт, пока кэш сделает ожидаемое число походов за файлом.
+    /// Чекає, поки кеш зробить очікувану кількість походів по файл.
     private func waitForReads(_ cache: AbbreviationDictionaryCache, expected: Int, timeout: TimeInterval = 2) {
         let deadline = Date().addingTimeInterval(timeout)
         while cache.readAttemptCount < expected && Date() < deadline {
@@ -98,8 +98,8 @@ final class AbbreviationDictionaryCacheTests: XCTestCase {
     }
 
     func testNoFileReadsWhenNothingChangedAndNoFailure() {
-        // Путь речи: подпись та же, сбоев не было — файл читать НЕЛЬЗЯ.
-        // Лишний ввод-вывод здесь уже подвешивал голос (урок task-082/086).
+        // Шлях мовлення: підпис той самий, збоїв не було — файл читати НЕ МОЖНА.
+        // Зайве введення-виведення тут уже підвішувало голос.
         let signature = signatureA
         let cache = AbbreviationDictionaryCache(
             loadEntries: { .success([self.userEntry]) },
@@ -111,13 +111,13 @@ final class AbbreviationDictionaryCacheTests: XCTestCase {
 
         for _ in 0..<50 { cache.reloadIfFileChanged() }
 
-        XCTAssertEqual(cache.readAttemptCount, readsAfterSeed, "при неизменной подписи кэш не должен ходить за файлом")
+        XCTAssertEqual(cache.readAttemptCount, readsAfterSeed, "при незмінному підписі кеш не повинен ходити по файл")
     }
 
     func testFailureDoesNotCauseReadOnEverySegment() {
-        // Блокер, найденный критиком: после сбоя подпись намеренно не
-        // запоминается, поэтому «изменилась» истинно всегда — без кулдауна
-        // чтение случалось бы на каждый кусок фразы.
+        // Блокер: після збою підпис навмисно не
+        // запам'ятовується, тому «змінився» істинне завжди — без кулдауну
+        // читання траплялося б на кожен шматок фрази.
         var clock = Date(timeIntervalSince1970: 10_000)
         let cache = AbbreviationDictionaryCache(
             loadEntries: { .failure(.unreadableFile) },
@@ -127,12 +127,12 @@ final class AbbreviationDictionaryCacheTests: XCTestCase {
         cache.apply(loadResult: .failure(.unreadableFile), signature: signatureA, source: "seed")
         let readsAfterSeed = cache.readAttemptCount
 
-        // 120 кусков речи за те же полсекунды по часам
+        // 120 шматків мовлення за ті самі пів секунди за годинником
         for _ in 0..<120 { cache.reloadIfFileChanged() }
         clock = clock.addingTimeInterval(0.5)
         for _ in 0..<120 { cache.reloadIfFileChanged() }
 
-        XCTAssertEqual(cache.readAttemptCount, readsAfterSeed, "внутри кулдауна повторных чтений быть не должно")
+        XCTAssertEqual(cache.readAttemptCount, readsAfterSeed, "усередині кулдауну повторних читань бути не повинно")
     }
 
     func testFailureIsRetriedAfterCooldown() {
@@ -146,13 +146,13 @@ final class AbbreviationDictionaryCacheTests: XCTestCase {
         cache.apply(loadResult: .failure(.unreadableFile), signature: signatureA, source: "seed")
         let readsAfterSeed = cache.readAttemptCount
 
-        clock = clock.addingTimeInterval(3)      // кулдаун прошёл
-        result = .success([userEntry])           // файл снова читается
+        clock = clock.addingTimeInterval(3)      // кулдаун минув
+        result = .success([userEntry])           // файл знову читається
         cache.reloadIfFileChanged()
         waitForReads(cache, expected: readsAfterSeed + 1)
 
-        XCTAssertEqual(cache.readAttemptCount, readsAfterSeed + 1, "после кулдауна должна быть ровно одна новая попытка")
-        XCTAssertTrue(cache.cachedEntriesForTesting.contains(userEntry), "восстановленный словарь должен примениться")
+        XCTAssertEqual(cache.readAttemptCount, readsAfterSeed + 1, "після кулдауну має бути рівно одна нова спроба")
+        XCTAssertTrue(cache.cachedEntriesForTesting.contains(userEntry), "відновлений словник має застосуватися")
         XCTAssertEqual(cache.cachedSignatureForTesting, signatureA)
     }
 }

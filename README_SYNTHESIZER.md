@@ -86,7 +86,7 @@ open RHVoiceUkraine.xcodeproj
 
 ```
 RHVoiceUkraine/
-├── RHVoice/                              # RHVoice движок (submodule)
+├── RHVoice/                              # рушій RHVoice (submodule)
 ├── RHVoiceUkrainianSynthesizer/          # iOS VoiceOver Extension
 │   ├── Provider/                         # Swift код
 │   │   └── UkrainianSpeechSynthesizer.swift
@@ -350,7 +350,7 @@ Blind Accessibility & Assistive Technology Specialist
 
 ## 🙏 Подяки
 
-- **[RHVoice project](https://github.com/RHVoice/RHVoice)** - за чудовий TTS движок
+- **[RHVoice project](https://github.com/RHVoice/RHVoice)** - за чудовий TTS-рушій
 - **Polish rhvoice-ee project** - за приклад VoiceOver інтеграції
 - **UkrainianReader project** - за українські голоси та досвід
 - **Українська спільнота** - за підтримку та тестування

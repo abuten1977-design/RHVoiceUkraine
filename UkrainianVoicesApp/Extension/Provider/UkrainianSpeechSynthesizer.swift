@@ -14,7 +14,7 @@ private let numberDiagLog = OSLog(subsystem: "com.rhvoice.UkrainianVoices", cate
 
 // «Розширена діагностика» вмикається перемикачем у застосунку (App Group defaults).
 // Читання UserDefaults не блокує аудіо-потік: значення кешує cfprefsd — на відміну
-// від containerURL/stat, які на macOS 26 можуть зависнути (task-082/086).
+// від containerURL/stat, які на macOS 26 можуть зависнути.
 private let rhDiagDefaults = UserDefaults(suiteName: RHVoiceSharedSettings.appGroupID)
 
 private func rhExtendedDiagnosticsEnabled() -> Bool {
@@ -155,7 +155,7 @@ public final class UkrainianSpeechSynthesizer: AVSpeechSynthesisProviderAudioUni
         self._outputBusses = AUAudioUnitBusArray(audioUnit: self, busType: .output, busses: [outputBus])
         // Do not restore AUParameterTree here. It regressed the macOS VoiceOver rotor
         // into announcing numeric percentages instead of voices (fixed in 151a4aec,
-        // accidentally restored in ed59926a, removed again by task-087). VoiceOver
+        // accidentally restored in ed59926a, removed again later). VoiceOver
         // rate/volume/pitch arrive through SSML prosody, and app settings arrive
         // through the App Group snapshot cache.
         rhLog("EXT_DIAG synthesizer init")
@@ -445,7 +445,7 @@ public final class UkrainianSpeechSynthesizer: AVSpeechSynthesisProviderAudioUni
         let ssmlPitch = Self.extractSSMLPitch(from: text)
 
         // Read the accelerator/speed fresh at the moment of speaking (like builds
-        // ≤157), bounded so a wedged container can never freeze the voice (task-086).
+        // ≤157), bounded so a wedged container can never freeze the voice.
         let snapshot = self.sharedSettingsCache.snapshotRefreshingNow()
         let voiceSettings = snapshot.effectiveSettings(for: voiceId)
         let settingsMs = Self.elapsedMs(since: preprocessingStart)
@@ -779,7 +779,7 @@ public final class UkrainianSpeechSynthesizer: AVSpeechSynthesisProviderAudioUni
     // Друкує ФРАГМЕНТ тексту користувача у системний журнал. У звичайних
     // збiрках вимкнено: людина читає голосом банкiвськi суми, коди з SMS,
     // номери — цьому не мiсце в журналi пристрою. Вмикається лише прапорцем
-    // збiрки для власних замiрiв на пристрої Андрiя.
+    // збiрки для власних замiрiв на тестовому пристрої.
     private static func numberDiag(_ message: String) {
         #if !RHVOICE_DIAG
         return

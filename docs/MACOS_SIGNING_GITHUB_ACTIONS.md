@@ -1,46 +1,46 @@
-# macOS VoiceOver build: подпись через GitHub Actions (что нужно)
+# macOS VoiceOver build: підпис через GitHub Actions (що потрібно)
 
-Эта инструкция относится к workflow:
+Ця інструкція стосується workflow:
 - `.github/workflows/build-mac-signed.yml`
 
-## Зачем это нужно
+## Навіщо це потрібно
 
-Для текущей macOS линии мы больше **не используем** entitlement
+Для поточної macOS-лінії ми більше **не використовуємо** entitlement
 `com.apple.developer.speech-synthesis-provider`.
 
-Рабочая гипотеза после проверки Apple docs и логов: этот entitlement был лишним и сам превращал extension в restricted-код.
+Робоча гіпотеза після перевірки Apple docs і логів: цей entitlement був зайвим і сам перетворював extension на restricted-код.
 
-Поэтому сейчас цель проще:
-- обычная подпись app/appex
+Тому зараз мета простіша:
+- звичайний підпис app/appex
 - sandbox + app group
-- без дополнительного provisioning profile ради speech provider
+- без додаткового provisioning profile заради speech provider
 
-## Что требуется подготовить (один раз)
+## Що треба підготувати (один раз)
 
 ### 1) Certificate (.p12)
 
-Экспортируй из Keychain Access сертификат, которым будешь подписывать (обычно `Apple Development`), в `.p12` + пароль.
+Експортуй із Keychain Access сертифікат, яким підписуватимеш (зазвичай `Apple Development`), у `.p12` + пароль.
 
-Секреты GitHub:
-- `MACOS_CODESIGN_P12_BASE64` — base64 от файла `.p12`
-- `MACOS_CODESIGN_P12_PASSWORD` — пароль от `.p12`
+Секрети GitHub:
+- `MACOS_CODESIGN_P12_BASE64` — base64 від файлу `.p12`
+- `MACOS_CODESIGN_P12_PASSWORD` — пароль від `.p12`
 
 ### 2) Signing identity
 
-Нужны только:
+Потрібні лише:
 - `MACOS_TEAM_ID` — Team ID
-- `MACOS_CODE_SIGN_IDENTITY` — строка identity, например `Apple Development: Andriy Butenko (ABCDE12345)`
+- `MACOS_CODE_SIGN_IDENTITY` — рядок identity, наприклад `Apple Development: Andriy Butenko (ABCDE12345)`
 
-## Как запустить
+## Як запустити
 
-1) Залей секреты в репозиторий GitHub (Settings → Secrets and variables → Actions).
-2) Запусти workflow `Build RHVoice Mac (Signed)` вручную.
-3) Скачай artifact `macos-signed-build` и установи на Mac.
+1) Завантаж секрети в репозиторій GitHub (Settings → Secrets and variables → Actions).
+2) Запусти workflow `Build RHVoice Mac (Signed)` вручну.
+3) Завантаж artifact `macos-signed-build` і встанови на Mac.
 
-## Что проверить на Mac после установки
+## Що перевірити на Mac після встановлення
 
-1) Логи больше не должны содержать:
+1) Логи більше не повинні містити:
 - `Disallowing … no eligible provisioning profiles found`
 - `Restricted entitlements not validated`
 
-2) После нажатия “Apply enabled voices to system” должны появиться голоса в VoiceOver.
+2) Після натискання “Apply enabled voices to system” у VoiceOver мають з'явитися голоси.

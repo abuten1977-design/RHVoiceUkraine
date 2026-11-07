@@ -13,13 +13,13 @@ enum RHVoiceApostropheNormalizer {
     /// VoiceOver does not always send the letter «і» itself. When the user moves
     /// character by character it sends the letter's Unicode NAME instead
     /// («білорусько-українська i»), and the trailing letter inside that name is a
-    /// LATIN i (U+0069), not the Cyrillic і — measured on Андрій's iPhone 12,
+    /// LATIN i (U+0069), not the Cyrillic і — measured on an iPhone 12,
     /// iOS 26.6.1, build 226, syslog capture 2026-09-06 (`cap26_2026-09-06.txt`).
     /// A Ukrainian engine reads that Latin letter the English way, which is the
-    /// «ай» Андрій hears at the end of the phrase.
+    /// «ай» heard at the end of the phrase.
     ///
     /// Scope was originally ONE letter. Correction of an earlier wrong claim in
-    /// this comment (independent critic, 2026-09-07): «ї» does NOT arrive as the
+    /// this comment (2026-09-07): «ї» does NOT arrive as the
     /// bare letter — the same capture also contains « українська ї » and « yi »
     /// (two LATIN letters).
     ///
@@ -29,16 +29,15 @@ enum RHVoiceApostropheNormalizer {
     /// in its own Ukrainian VoiceOver localization, so it sounds like «йи»
     /// instead of «йе». That is a bug in iOS's localization table, not ours.
     /// The real «ї» arrives as « yi » (two LATIN letters) and sounds correct,
-    /// so it stays untouched. Андрій reports the « yi » form sounds fine to
-    /// him.
+    /// so it stays untouched. By ear the « yi » form sounds fine.
     ///
-    /// Decision (Андрій, 2026-09-07 and 2026-09-08): speak just the letter
+    /// Decision (2026-09-07 and 2026-09-08): speak just the letter
     /// itself, the same way the other letters are spoken — not a corrected long
     /// description. Covers «і» and «є».
     ///
     /// Third correction (2026-09-08, live captures from both devices —
-    /// `~/aiwork/copilot/cap_letters_2026-09-08_ios26.txt` and
-    /// `~/rhvoice/cap27_letters_2026-09-08.txt`): iOS 26 sends the letter-name
+    /// `cap_letters_2026-09-08_ios26.txt` and
+    /// `cap27_letters_2026-09-08.txt`): iOS 26 sends the letter-name
     /// phrase as ONE text run inside the SSML (single `<lang><prosody>` wrap),
     /// so joining every text run and comparing the joined string against the
     /// dictionary is safe — there is only one run to join. iOS 27 sends the
@@ -51,7 +50,7 @@ enum RHVoiceApostropheNormalizer {
     ///
     /// Each text run is now checked against the dictionary on its own:
     /// - Exactly one run, and it matches → return the bare letter, unchanged
-    ///   from the original iOS 26 behaviour proved on Андрій's phone.
+    ///   from the original iOS 26 behaviour proved on a real phone.
     /// - Several runs, and at least one matches → return the original SSML
     ///   with ONLY the matching run's text replaced; every tag (`<speak>`,
     ///   `<prosody>`, `<s>`, `<lang>`, `<break>`) and every non-matching run
@@ -61,7 +60,7 @@ enum RHVoiceApostropheNormalizer {
     /// Safe by construction either way: only a run whose ENTIRE normalized
     /// text equals a dictionary key is touched, so it cannot collide with
     /// ordinary text that merely contains these words as a substring.
-    /// 08.10.2026, слово Андрія: «ґ» по літерах має звучати так, щоб її було
+    /// 08.10.2026: «ґ» по літерах має звучати так, щоб її було
     /// чути відмінною від «г». Голос на одиночній «ґ» каже «ґе», а на слух це
     /// майже «ге». Офіційна назва літери — «ґе» (правопис), тому до неї
     /// додано уточнення «тверде». Діє для маленької і великої, iPhone і Mac.
@@ -150,7 +149,7 @@ enum RHVoiceApostropheNormalizer {
         // Invisible formatting scalars are category Cf, so neither
         // `.whitespacesAndNewlines` nor the regex `\s` removes them — and a live
         // iOS 27 capture did contain U+200E inside a VoiceOver string (see
-        // ~/aiwork/copilot/ЗАМЕР_2026-09-05_кнопки_ios26.md, part 2 — iPhone18,3,
+        // the 2026-09-05 iOS 26/27 button capture, part 2 — iPhone18,3,
         // iOS 27.0; the LRM sits inside the element label at the input-ssml
         // stage). Note it was seen in a button label, not in a letter-name
         // request, so this hardening is defensive, not a reproduced failure.
@@ -220,7 +219,7 @@ enum RHVoiceApostropheNormalizer {
     /// «і» above.
     ///
     /// ⚠ TIED TO A CURRENT APPLE BUG — RECHECK ON EVERY MAJOR iOS RELEASE
-    /// (independent critic, 2026-09-08). « українська ї » is the CORRECT Unicode
+    /// (2026-09-08). « українська ї » is the CORRECT Unicode
     /// name of the letter «ї». The key is right today only because Apple's own
     /// `VOTOutputPunctuation` [uk] table currently emits it for «є» instead
     /// (proved in the capture: the phrase is always followed by the alphabet
@@ -229,19 +228,18 @@ enum RHVoiceApostropheNormalizer {
     /// « українська ї » and this rule would speak «є» for it — the same defect
     /// moved to the neighbouring letter. The « українська є » key does NOT
     /// protect against that. This cannot be disproved by measurement today; it
-    /// needs a fresh capture after an iOS upgrade. Tracked as a project debt in
-    /// the working notes kept outside this repository (`copilot/docs/DEBTS.md`).
+    /// needs a fresh capture after an iOS upgrade.
     /// «ґ» entries (measured 2026-09-14, `/tmp/cap_g_2026-09-14_0957.txt`,
     /// iPhone 12 / iOS 26.6.1, build 230): reading the SMALL «ґ» by character
     /// sends ` ghe, піднесення ` — the Unicode name of U+0491 half-translated
-    /// by Apple, Latin «ghe» plus a Ukrainian word. Andriy heard exactly that:
+    /// by Apple, Latin «ghe» plus a Ukrainian word. By ear it sounds exactly so:
     /// «г піднесення». The comma sits INSIDE the string, and the trim below
     /// only strips punctuation at the edges, so the key keeps it; the
     /// comma-less and swapped-order variants are covered for the same reason
     /// as above, plus a Cyrillic «ге» spelling in case Apple finishes the
     /// translation.
     /// ⚠️ The CAPITAL «Ґ» is NOT here on purpose: it arrives correctly, as
-    /// «Велика» plus the real letter inside a `say-as` tag, and Andriy
+    /// «Велика» plus the real letter inside a `say-as` tag, and it was
     /// confirmed by ear that it already sounds right. A key for it would
     /// change something that is not broken.
     private static let commonLetterNameReplacements: [String: String] = [
@@ -437,7 +435,7 @@ enum RHVoiceApostropheNormalizer {
         let withScales = normalizeOrdinalSuffixes(in: normalizeScaleRatios(in: withDates))
         let withTime = timeAsWords ? normalizeTime(in: withScales) : withScales
         // «Нотатки» автозаміною перетворюють «1/2» на символ «½» — рушій його
-        // мовчки пропускає (аудит Даші, збірка 206, п.27).
+        // мовчки пропускає (аудит доступності, збірка 206).
         let withVulgarFractions = normalizeVulgarFractions(in: withTime)
         let withTimeUnits = abbreviationsAsWords ? normalizeTimeUnitAbbreviations(in: withVulgarFractions) : withVulgarFractions
         let withAbbreviations = abbreviationsAsWords ? normalizeMeasurementUnits(in: withTimeUnits) : withTimeUnits
@@ -540,7 +538,7 @@ enum RHVoiceApostropheNormalizer {
         case "\u{2018}":
             return "лівий апостроф"
         case "\u{02BC}":
-            // 08.10.2026, слово Андрія: український апостроф — найчастіший
+            // 08.10.2026: український апостроф — найчастіший
             // знак, тож просто «апостроф»; решта видів лишаються з уточненням.
             return "апостроф"
         case "\u{0060}", "&#96;", "&#x60;", "&#X60;", "&grave;":
@@ -655,7 +653,7 @@ enum RHVoiceApostropheNormalizer {
             let numeratorText = String(withMixedFractions[numeratorRange])
             let denominatorText = String(withMixedFractions[denominatorRange])
 
-            // Рішення Андрія 28.09.2026: НУЛЬ ПОПЕРЕДУ — це не дріб.
+            // Рішення 28.09.2026: НУЛЬ ПОПЕРЕДУ — це не дріб.
             // Дріб так не пишуть, а дата пишеться постійно: 03/11, 3/04, 01/12.
             // Ознака однозначна, тому запис лишаємо як є.
             if hasLeadingZero(numeratorText) || hasLeadingZero(denominatorText) {
@@ -715,7 +713,7 @@ enum RHVoiceApostropheNormalizer {
         }
     }
 
-    // Скорочення днів тижня, які тестери бачать приклеєними до дат:
+    // Скорочення днів тижня, які трапляються приклеєними до дат:
     // «Нд19.07.2026», «пт, 17.07.2026», «пт 17.07.2026», «пт17.07.2026».
     private static let weekdayNames: [String: String] = [
         "пн": "понеділок",
@@ -920,10 +918,10 @@ enum RHVoiceApostropheNormalizer {
         }
     }
 
-    /// Одиночні «+» і «−» поруч із числом (аудит Даші, збірка 206, п.15–16).
+    /// Одиночні «+» і «−» поруч із числом (аудит доступності, збірка 206).
     /// Телефони оброблені раніше, тож «+» тут — арифметичний. Знак мусить
     /// ПРИЛЯГАТИ до цифри: «Ціна — 250 грн», «10 - 15» і маркер списку
-    /// «- 5 пунктів» — не мінус (урок критика: тире-зв'язка перед сумою
+    /// «- 5 пунктів» — не мінус (інакше тире-зв'язка перед сумою
     /// озвучилася б як від'ємне число). Діапазони («10-15») і слова з
     /// дефісом захищені lookbehind-ом: перед знаком стоїть цифра/літера.
     private static func normalizeArithmeticSigns(in text: String) -> String {
@@ -938,13 +936,13 @@ enum RHVoiceApostropheNormalizer {
 
     /// «30 118 крапка 90», «9 000 крапка 00»: iOS передає крапку словом
     /// (доведено для дат логом пристрою 2026-07-21; суми — та сама механіка,
-    /// аудит Даші п.14–15). Лише згруповані тисячними розділювачами числа,
+    /// аудит доступності, збірка 206). Лише згруповані тисячними розділювачами числа,
     /// щоб «Версія 1 крапка 18» лишилась недоторканою; ланцюжок «крапка …
     /// крапка» (версії, дати) відсікає lookahead.
     /// Розділювачі розрядів, якими iOS і банки групують тисячі: звичайний
     /// пробіл, нерозривний U+00A0 і вузький нерозривний U+202F. Swift-escape
     /// замість літеральних символів — редактори мовчки замінюють NBSP на
-    /// пробіл (урок критика: саме так зламався перший варіант цього проходу).
+    /// пробіл (саме так зламався перший варіант цього проходу).
     private static let thousandsSeparatorClass = "[ \u{00A0}\u{202F}]"
 
     private static func normalizeVerbalizedDotDecimals(in text: String) -> String {
@@ -970,13 +968,13 @@ enum RHVoiceApostropheNormalizer {
         // (з пробілами/дефісами/дужками). `telephoneDigitsToWords` зводить
         // кілька реальних плюсів до одного, не лишаючи сирий символ рушію.
         // Без цього правила суцільний «+380671232323» потрапляв у правило великих
-        // чисел і читався мільйонами (баг Даші, build 187).
+        // чисел і читався мільйонами (build 187).
         // ⭐⭐05.10.2026 ЗАМІР НА ПРИСТРОЇ (журнал iPhone 12 / iOS 26.6.1, збірка 243,
-        // `~/pravorhvoice/замери/cap_whatsapp_2026-10-05_build243.txt`): WhatsApp
+        // `cap_whatsapp_2026-10-05_build243.txt`): WhatsApp
         // віддає номер БЕЗ знака «плюс» — рівно так:
         //     «  3 5 5,6 9,5 4 8,4 9 2 9»
         // Кожна цифра окремо, місцями кома. Правило чисел брало пари «5,6» і «8,4»
-        // і читало «п'ять цілих шість десятих» — скарга Андрія підтверджена заміром.
+        // і читало «п'ять цілих шість десятих» — дефект підтверджено заміром.
         // Ознака, за якою це НЕ дріб: ланцюжок ОДИНОЧНИХ цифр через пробіл/кому,
         // щонайменше 9 цифр і щонайменше 2 коми. Справжній дріб так не виглядає
         // («0,9 кг» — 2 цифри; «1,5 2,3» — 4 цифри, одна кома в кожній парі).
@@ -986,7 +984,7 @@ enum RHVoiceApostropheNormalizer {
         // цифри ПІСЛЯ плюса і лишало сирий «+» рушію (правило з «плюсом» уже не мало
         // що ловити). Тому знак забираємо разом із ланцюжком: telephoneToWords
         // промовляє його словом «плюс». Обидві заміряні форми — з «+» і без — тут.
-        // 19.10.2026, корпус 2.2 (рішення Андрія): номер картки «4149 6090 1234 5678»
+        // 19.10.2026, корпус 2.2: номер картки «4149 6090 1234 5678»
         // у ЗВИЧАЙНОМУ тексті читався тисячами — гілка «картка по цифрах» жила лише
         // в say-as telephone. Чотири групи по чотири цифри через пробіл або дефіс
         // сумою не бувають. Роздільник один і той самий у всьому записі.
@@ -997,7 +995,7 @@ enum RHVoiceApostropheNormalizer {
         ) { match, source in
             guard let range = Range(match.range, in: source) else { return nil }
             let content = String(source[range])
-            // «Роки 2019 2020 2021 2022» — перелік років, а не картка (критик 19.10).
+            // «Роки 2019 2020 2021 2022» — перелік років, а не картка (19.10).
             let groups = digitGroups(in: content)
             if groups.allSatisfy({ $0.hasPrefix("19") || $0.hasPrefix("20") }) { return nil }
             return telephoneDigitsToWords(content)
@@ -1040,7 +1038,7 @@ enum RHVoiceApostropheNormalizer {
         // ⭐05.10.2026 WhatsApp віддає телефон РОЗІРВАНИМ: кожна цифра окремо,
         // групи розділені комами — «+ 3 8 0,9 7,3 4 4,9 1 6 1» (замір 23.08.2026,
         // ~20 входжень, злитим не прийшов ні разу). Правило чисел бачило в такому
-        // ланцюжку «0,9» і читало десятковий дріб — скарга Андрія 31.08.2026.
+        // ланцюжку «0,9» і читало десятковий дріб (31.08.2026).
         // Телефонне правило працює ДО правила чисел, тому ловимо ланцюжок тут.
         // Вузько НАВМИСНО: лише зі знаком «+» на початку, лише коли є кома,
         // лише від 7 цифр і лише коли це не сума з копійками («+12 345 678,90»).
@@ -1281,7 +1279,7 @@ enum RHVoiceApostropheNormalizer {
     }
 
     /// iOS occasionally labels bank amounts as `telephone`. Apply the explicit
-    /// ordering agreed for task-198 before accepting that label as a phone.
+    /// agreed ordering below before accepting that label as a phone.
     private static func classifyTelephoneSayAsContent(_ content: String) -> TelephoneSayAsKind {
         let trimmed = content.trimmingCharacters(in: .whitespacesAndNewlines)
         let groups = digitGroups(in: trimmed)
@@ -1290,7 +1288,7 @@ enum RHVoiceApostropheNormalizer {
         let hasFinalCents = hasCents(in: trimmed)
         let groupsWithoutCents = hasFinalCents ? Array(groups.dropLast()) : groups
         if hasPlusImmediatelyBeforeDigit(in: trimmed) {
-            // 19.10.2026 (корпус 2.2, рішення Андрія): «+12 345 678,90», «+9 000.00» —
+            // 19.10.2026 (корпус 2.2): «+12 345 678,90», «+9 000.00» —
             // копійки в номера не бувають, тож це сума. Без копійок «+1 250 000» від
             // номера не відрізнити — лишається телефоном, як і раніше.
             if hasFinalCents, isGroupedAmountShape(groupsWithoutCents) { return .money }
@@ -1347,7 +1345,7 @@ enum RHVoiceApostropheNormalizer {
         return regex.firstMatch(in: text, range: range) != nil
     }
 
-    /// `feminine` — рід останньої групи. 19.10.2026 (корпус 2.2, рішення Андрія):
+    /// `feminine` — рід останньої групи. 19.10.2026 (корпус 2.2):
     /// жіночий лише коли поруч гривня («одна тисяча одна гривня»), інакше чоловічий
     /// («1 001 користувач» → «одна тисяча один»). Блок say-as telephone контексту не
     /// бачить і лишає жіночий, як було (банківські суми).
@@ -1544,7 +1542,7 @@ enum RHVoiceApostropheNormalizer {
 
     /// «Масштаб 1:50 000» → «масштаб один до п'ятдесяти тисяч». Лише після слова-
     /// підказки (масштаб, співвідношення, пропорція): без нього «1:20» — це час,
-    /// а час важливіший (рішення Андрія 19.10.2026, корпус 2.2).
+    /// а час важливіший (19.10.2026, корпус 2.2).
     private static func normalizeScaleRatios(in text: String) -> String {
         let number = #"(?:[0-9]{1,3}(?:[ \u00A0\u202F][0-9]{3})+|[0-9]{1,6})"#
         return replacingMatches(
@@ -1726,7 +1724,7 @@ enum RHVoiceApostropheNormalizer {
                 let hourWords = hourOrdinalFeminine(hour)
             else { return nil }
 
-            // Скарга тестувальників: «тривалість 1:05» ставала «перша година
+            // Дефект: «тривалість 1:05» ставала «перша година
             // п'ять хвилин». Запис той самий, що й час, — відрізняє лише сусіднє
             // слово. Якщо ліворуч у межах 24 знаків стоїть «тривал…» — це не час.
             if let matchRange = Range(match.range, in: source) {
@@ -1737,7 +1735,7 @@ enum RHVoiceApostropheNormalizer {
                 if context.contains("тривал") { return nil }
             }
 
-            // Рішення Андрія 28.09.2026: нульова година — калька, живою мовою так
+            // Рішення 28.09.2026: нульова година — калька, живою мовою так
             // не кажуть. Читаємо «нуль годин», решта годин лишається як була.
             let hourPhrase = hour == 0 ? "нуль годин" : "\(hourWords) година"
 
@@ -1792,7 +1790,7 @@ enum RHVoiceApostropheNormalizer {
         }
     }
 
-    /// Одиниці вимірювання (корпус 2.2, рішення Андрія 19.10.2026): лише ОДНОЗНАЧНІ —
+    /// Одиниці вимірювання (корпус 2.2, 19.10.2026): лише ОДНОЗНАЧНІ —
     /// кг, км, км/год, см, мм, мл, л, кВт — і лише одразу після числа. «м» (метр /
     /// місто), «г» (грам / рік), «т» (тонна / літера) навмисно НЕ тут. Цифри лишаємо —
     /// їх далі прочитає правило чисел; ставимо слово у формі за числом. Після дробу —
@@ -1835,7 +1833,7 @@ enum RHVoiceApostropheNormalizer {
 
     private static func normalizeTimeUnitAbbreviations(in text: String) -> String {
         // «5 с» розгортаємо в секунди ЛИШЕ поруч із «хв»/«год» у тому ж тексті
-        // (рядок тривалості «01 год 15 хв 5 с», аудит Даші п.22–23): окреме
+        // (рядок тривалості «01 год 15 хв 5 с», аудит доступності, збірка 206): окреме
         // «с.» може бути «село» чи «сторінка» — його не чіпаємо.
         let hasClockContext = text.range(
             of: #"[0-9][[:space:]]+(хв|год)"#,
@@ -1923,7 +1921,7 @@ enum RHVoiceApostropheNormalizer {
             let token = String(source[tokenRange])
             let suffix = Range(match.range(at: 2), in: source).map { String(source[$0]) }
             // Римське число рушій намагався читати як слово («III» → «айіі»,
-            // аудит Даші, збірка 206, п.29) — тепер читаємо числом.
+            // аудит доступності, збірка 206) — тепер читаємо числом.
             if isPureRomanNumeralToken(token) {
                 guard let value = romanNumeralValue(token) else { return nil }
                 return romanWithSuffix(value, suffix: suffix)
@@ -1942,7 +1940,7 @@ enum RHVoiceApostropheNormalizer {
 
     /// «Розділ ІІІ», «ХХІ століття»: римські числа, набрані кириличними «І» і «Х»
     /// (візуальні двійники латинських). Лише від двох літер і лише з І/Х/V:
-    /// одиночне «І» — це сполучник «і», його не чіпаємо (рішення Андрія 19.10.2026).
+    /// одиночне «І» — це сполучник «і», його не чіпаємо (19.10.2026).
     private static func normalizeCyrillicRomanNumerals(in text: String) -> String {
         replacingMatches(
             in: text,
@@ -1966,7 +1964,7 @@ enum RHVoiceApostropheNormalizer {
 
     /// Токени, що Є канонічними римськими числами, але в живих текстах майже
     /// завжди означають інше: розмір одягу XL, резюме CV, диск CD, копія CC
-    /// тощо (урок критика: «Розмір XL» читався б «Розмір сорок»). Їх лишаємо
+    /// тощо (інакше «Розмір XL» читався б «Розмір сорок»). Їх лишаємо
     /// сирими — як було до фіксу.
     private static let romanLookalikeAbbreviations: Set<String> = [
         "CD", "CV", "XL", "CC", "CM", "MM", "ML", "DL", "DC", "LI", "CI",
@@ -2028,8 +2026,8 @@ enum RHVoiceApostropheNormalizer {
         }
         if !current.isEmpty { groups.append(current) }
 
-        // ⭐06.10.2026, скарга Андрія на складанні 244: «в WhatsApp заговорило
-        // цифрами, по групах не вміє, перемикач не діє». Причина була тут: номер
+        // ⭐06.10.2026, складання 244: у WhatsApp номер звучав цифрами, режим
+        // «групами» не діяв. Причина була тут: номер
         // приходить ланцюжком ОДИНОЧНИХ цифр, кожна цифра ставала «групою» з однієї
         // цифри, і режим «групами» звучав як режим «по цифрах». Ланцюжок одиночних
         // цифр — це той самий суцільний номер, тільки з пробілами, тому зводимо його
@@ -2078,7 +2076,7 @@ enum RHVoiceApostropheNormalizer {
         ]
 
         // Групи цифр розділяємо комами — рушій робить на них природні паузи,
-        // так номер легше сприймати і записувати (прохання тестерів, build 187).
+        // так номер легше сприймати і записувати (build 187).
         // Межі груп: наявні розділювачі; суцільний номер групуємо самі.
         var groups: [[Character]] = []
         var current: [Character] = []
@@ -2113,8 +2111,8 @@ enum RHVoiceApostropheNormalizer {
     /// Коди країн за довідником ITU-T E.164. Набір БЕЗПРЕФІКСНИЙ за побудовою:
     /// жоден код не є початком іншого, тому «найдовше співпадіння» дає однозначну
     /// відповідь і вгадувати не треба. Таблиця статична, нікуди не ходить.
-    /// ⭐06.10.2026, прохання Андрія: «може навчимо його розуміти коди країн,
-    /// щоб правильно їх відділяти» — номер «+1 220 330 555» він почув правильно
+    /// ⭐06.10.2026: коди країн треба розуміти, щоб правильно їх відділяти —
+    /// номер «+1 220 330 555» звучав правильно
     /// лише тому, що пробіли вже стояли у тексті; суцільний номер ми різали по три
     /// і розрізали код країни навпіл.
     private static let countryCallingCodes: Set<String> = [
@@ -2149,14 +2147,14 @@ enum RHVoiceApostropheNormalizer {
     private static func regroupSolidPhoneDigits(_ digits: [Character]) -> [[Character]] {
         var sizes: [Int]
         if digits.count == 12, digits.starts(with: ["3", "8", "0"]) {
-            sizes = [2, 3, 3, 2, 2]        // 38 067 344 91 61 (формат Андрія)
+            sizes = [2, 3, 3, 2, 2]        // 38 067 344 91 61
         } else if digits.count == 10, digits.starts(with: ["0", "8", "0", "0"]) {
             sizes = [4, 3, 3]              // 0800 500 500 — гаряча лінія
         } else if digits.count == 10, digits.first == "0" {
             sizes = [3, 3, 2, 2]           // 067 344 91 61
         } else if let code = countryCodePrefix(digits) {
-            // ⭐06.10.2026, рішення Андрія після проби на 245: «код, потім по три
-            // цифри, потім те, що лишилось у кінці — може бути дві цифри, може одна».
+            // ⭐06.10.2026, рішення після проби на 245: код, потім по три
+            // цифри, потім те, що лишилось у кінці — може бути дві цифри, може одна.
             // Не «як принято в тій країні» (обичаї нам невідомі), а як ЗРУЧНО СЛУХАТИ.
             // Межі груп однакові для обох положень перемикача: у «групами» кожна група
             // звучить числом, у «по цифрах» — цифрами з паузою на тих самих межах.

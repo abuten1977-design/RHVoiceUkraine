@@ -123,14 +123,14 @@ static NSString* const RHVoicePersonalDictionaryFileName = @"user_dictionary.txt
 static NSString* const RHVoicePersonalDictionaryChangedNotification = @"com.rhvoice.UkrainianVoices.personalDictionaryChanged";
 static NSString* const RHVoiceDownloadedVoicesChangedNotification = @"com.rhvoice.UkrainianVoices.downloadedVoicesChanged";
 
-// 18.09.2026: раньше эти строки гейтились переключателем «Розширена
-// діагностика», а он отключён от всех экранов с 08.09.2026 — прибор молчал у
-// всех, включая нас (docs/DEBTS.md, «ПРИБОР USERDICT_DIAG В СБОРКЕ 232 МЁРТВ»).
-// Теперь гейт — флаг СБОРКИ, ровно как у NUMBER_DIAG: в магазинной сборке
-// флага нет и не пишется ничего, в наших сборках пишется всегда и снимается
-// кабелем. Для ObjC нужен GCC_PREPROCESSOR_DEFINITIONS (целиком Swift-овый
-// SWIFT_ACTIVE_COMPILATION_CONDITIONS сюда не доходит) — см. project.yml,
-// цели RHVoiceKit и RHVoiceKitMac.
+// 18.09.2026: раніше ці рядки вмикалися перемикачем «Розширена
+// діагностика», а його від'єднано від усіх екранів з 08.09.2026 — прилад мовчав у
+// всіх, включно з нами (у збірці 232 прилад USERDICT_DIAG був мертвий).
+// Тепер гейт — прапорець ЗБІРКИ, рівно як у NUMBER_DIAG: у магазинній збірці
+// прапорця немає і не пишеться нічого, у наших збірках пишеться завжди і знімається
+// кабелем. Для ObjC потрібен GCC_PREPROCESSOR_DEFINITIONS (суто Swift-овий
+// SWIFT_ACTIVE_COMPILATION_CONDITIONS сюди не доходить) — див. project.yml,
+// цілі RHVoiceKit і RHVoiceKitMac.
 #if RHVOICE_DIAG
 #define RHVoiceUserdictDiag(...) NSLog(__VA_ARGS__)
 #else
@@ -179,7 +179,7 @@ static NSString* RHVoicePersonalDictionarySignature(void) {
 }
 
 // Завантажені голоси в App Group: <container>/DownloadedVoices/voices/<id>/.
-// Кожна папка з voice.info передається движку через params.resource_paths.
+// Кожна папка з voice.info передається рушію через params.resource_paths.
 static NSArray<NSString*>* RHVoiceDownloadedVoiceDirectories(void) {
     NSURL* containerURL = RHVoiceSharedContainerURL();
     if (!containerURL) return @[];
@@ -348,7 +348,7 @@ static void RHVoicePersonalDictionaryChangedCallback(CFNotificationCenterRef,
                                         NULL,
                                         CFNotificationSuspensionBehaviorDeliverImmediately);
         // Той самий колбек: зміна складу завантажених голосів вимагає
-        // переініціалізації движка (resource_paths читаються лише на init).
+        // переініціалізації рушія (resource_paths читаються лише на init).
         CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(),
                                         (__bridge const void*)self,
                                         RHVoicePersonalDictionaryChangedCallback,
@@ -440,10 +440,10 @@ static void RHVoicePersonalDictionaryChangedCallback(CFNotificationCenterRef,
     RHVoiceDebugLogWrite("USERDICT config path=%s signature=%s",
                          configPath.UTF8String,
                          self.personalDictionarySignature.UTF8String);
-    // ⭐14.09.2026: дублируем в СИСТЕМНЫЙ журнал. Файловый журнал в Release
-    // выключен, пока пользователь не включит расширенную диагностику, и на iOS
-    // его записи ни разу не наблюдались — про личный словарь ударений мы не
-    // знали ничего. Системный журнал снимается кабелем.
+    // ⭐14.09.2026: дублюємо в СИСТЕМНИЙ журнал. Файловий журнал у Release
+    // вимкнено, доки користувач не ввімкне розширену діагностику, і на iOS
+    // його записів жодного разу не спостерігали — про особистий словник наголосів ми не
+    // знали нічого. Системний журнал знімається кабелем.
     RHVoiceUserdictDiag(@"USERDICT_DIAG config path=%@ signature=%@", configPath, self.personalDictionarySignature);
 
     RHVoice_init_params params;
@@ -454,7 +454,7 @@ static void RHVoicePersonalDictionaryChangedCallback(CFNotificationCenterRef,
 
     // Завантажені голоси з App Group — офіційний механізм resource_paths
     // (NULL-terminated список папок, кожна з voice.info). Рядки мають жити
-    // до завершення RHVoice_new_tts_engine — движок копіює їх на init.
+    // до завершення RHVoice_new_tts_engine — рушій копіює їх на init.
     NSArray<NSString*>* downloadedVoiceDirs = RHVoiceDownloadedVoiceDirectories();
     std::vector<std::string> resourcePathStorage;
     std::vector<const char*> resourcePathPtrs;

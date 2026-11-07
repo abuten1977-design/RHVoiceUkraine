@@ -7,13 +7,13 @@ def capsule(x0,y0,x1,y1,w,fill=YELLOW):
     nx,ny=-dy/L*r, dx/L*r
     d.polygon([(x0+nx,y0+ny),(x1+nx,y1+ny),(x1-nx,y1-ny),(x0-nx,y0-ny)],fill=fill)
     d.ellipse([x0-r,y0-r,x0+r,y0+r],fill=fill); d.ellipse([x1-r,y1-r,x1+r,y1+r],fill=fill)
-CX=460  # колос чуть левее, справа место под волны
+CX=460  # колос трохи лівіше, праворуч місце під хвилі
 capsule(CX,255,CX,860,32)
 ANG=55; W=54
 for y,L in [(690,170),(578,156),(466,140),(354,122)]:
     a=math.radians(ANG); dx,dy=L*math.cos(a), -L*math.sin(a)
     capsule(CX-13,y,CX-13-dx,y+dy,W); capsule(CX+13,y,CX+13+dx,y+dy,W)
-# три дуги звука справа
+# три дуги звуку праворуч
 for i,(rad,wd) in enumerate([(150,34),(240,34),(330,34)]):
     box=[CX+120-rad, 540-rad, CX+120+rad, 540+rad]
     d.arc(box, start=-52, end=52, fill=YELLOW, width=wd)

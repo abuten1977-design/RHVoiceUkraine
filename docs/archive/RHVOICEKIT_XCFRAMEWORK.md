@@ -1,26 +1,26 @@
-# RHVoiceKit.xcframework (iOS device + macOS) — зачем и как использовать
+# RHVoiceKit.xcframework (iOS device + macOS) — навіщо і як використовувати
 
-## Зачем
+## Навіщо
 
-Мы хотим, чтобы **один и тот же движок** (Objective‑C++ bridge + буферизация + cancel‑логика) использовался:
+Ми хочемо, щоб **той самий рушій** (Objective‑C++ bridge + буферизація + cancel‑логіка) використовувався:
 - в iOS app
 - в iOS VoiceOver extension
 - в macOS app
 - в macOS VoiceOver extension
 
-Для этого удобно собирать `RHVoiceKit` как `XCFramework`, чтобы не размножать разные копии `RHVoiceEngine` по проекту.
+Для цього зручно збирати `RHVoiceKit` як `XCFramework`, щоб не розмножувати різні копії `RHVoiceEngine` по проєкту.
 
-Важно: это не заменяет сборку/подпись готового приложения. `XCFramework` решает только общую кодовую базу движка.
+Важливо: це не замінює збірку/підпис готового застосунку. `XCFramework` розв'язує лише питання спільної кодової бази рушія.
 
-## Что внутри
+## Що всередині
 
-Артефакт `RHVoiceKit.xcframework.zip` содержит сборки:
+Артефакт `RHVoiceKit.xcframework.zip` містить збірки:
 - iOS **device** (iphoneos)
 - macOS (x86_64)
 
-Симулятор не включён специально (по текущему запросу).
+Симулятор не включено навмисно (за поточним запитом).
 
-## Где собирается
+## Де збирається
 
 GitHub Actions workflow:
 - `.github/workflows/build-rhvoicekit-xcframework.yml`

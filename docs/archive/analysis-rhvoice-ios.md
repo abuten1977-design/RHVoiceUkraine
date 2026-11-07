@@ -102,7 +102,6 @@ UkrainianVoices.app/
 │       └── RHVoiceData/            ← voice data duplicated in extension
 │           ├── languages/Ukrainian/
 │           └── voices/{marianna,natalia,anatol,volodymyr}/
-└── ContentView.swift.bak_codex_20260327
 ```
 
 **Key observations:**

@@ -209,8 +209,7 @@ private struct VoiceDefinition: Identifiable, Hashable {
     var id: String { identifier }
 
     /// ВБУДОВАНІ УКРАЇНСЬКІ голоси показуються кирилицею: латинське ім'я
-    /// український рушій читає з англійським акцентом (аудит Даші, збірка 206,
-    /// п.4). Тому в системі вони лишаються Anatol/Marianna/…, а на екрані —
+    /// український рушій читає з англійським акцентом (аудит доступності, збірка 206). Тому в системі вони лишаються Anatol/Marianna/…, а на екрані —
     /// Анатол/Маріанна/… Це свідоме розходження саме для них.
     /// ЗАВАНТАЖУВАНІ АНГЛІЙСЬКІ голоси — навпаки, латиницею в обох місцях
     /// (див. нижче). Двигун і система знають голос лише за
@@ -303,8 +302,7 @@ private final class PreviewPlaybackController {
 
     // Двигун створюється ЛІНИВО і ТІЛЬКИ на цій черзі: RHVoiceEngine init пише в
     // App-Group контейнер (RHVoiceConfig), що на macOS 26 може заблокуватись
-    // назавжди — блокуватись має фоновий потік, а не вікно (task-082, частина 2:
-    // раніше движок створювався в init моделі вікна і вішав застосунок, щойно
+    // назавжди — блокуватись має фоновий потік, а не вікно (раніше движок створювався в init моделі вікна і вішав застосунок, щойно
     // VoiceOver заходив у вікно).
     private let engineQueue = DispatchQueue(label: "com.rhvoice.UkrainianVoices.preview-engine", qos: .userInitiated)
     private var previewEngine: RHVoiceEngine?
@@ -425,7 +423,7 @@ private final class ContentViewModel: ObservableObject {
 
     // App-Group disk IO must never run on the main thread: on macOS 26 an
     // unauthorized group container makes mkdirat/open block forever, freezing
-    // the whole window (new-Mac launch hang, task-082).
+    // the whole window (new-Mac launch hang).
     private static let storageQueue = DispatchQueue(label: "com.rhvoice.UkrainianVoices.app-storage", qos: .userInitiated)
 
     private let playbackController = PreviewPlaybackController()
@@ -478,7 +476,7 @@ private final class ContentViewModel: ObservableObject {
     }
 
     /// Перечитує каталог (вбудовані + завантажені) у фоні: диск App Group не можна
-    /// чіпати на main (task-082). Нові завантажені голоси одразу вмикаються.
+    /// чіпати на main (на macOS 26 це вішало вікно). Нові завантажені голоси одразу вмикаються.
     func refreshVoiceCatalog() {
         Self.storageQueue.async { [weak self] in
             let downloaded = RHVoiceDownloadableVoices.scanInstalledVoices()
@@ -1060,7 +1058,7 @@ private final class ContentViewModel: ObservableObject {
         defaults.set(normalizedSettings.speedMultiplier, forKey: "\(prefix).speedMultiplier")
         defaults.set(normalizedSettings.sentencePauseStrength.rawValue, forKey: "\(prefix).sentencePauseStrength")
         // Rollback safety only, written immediately for the same reason as in
-        // `persistGeneralSettings()` (task-226 round 4, п.6): `persistSharedSnapshot()`
+        // `persistGeneralSettings()` (build 226): `persistSharedSnapshot()`
         // below may not run this session if `sharedStorageState` never reaches `.ready`.
         defaults.set(normalizedSettings.sentencePauseStrength.legacyMilliseconds, forKey: "\(prefix).sentencePause")
         defaults.set(Self.clampWordGap(normalizedSettings.wordGap), forKey: "\(prefix).wordGap")
@@ -1112,7 +1110,7 @@ private final class ContentViewModel: ObservableObject {
         // legacy key too, but only after a background disk round-trip guarded
         // by `sharedStorageState == .ready`, which can simply never run. Without
         // this line a user who rolls back to build ≤225 while that guard is
-        // blocking would read a stale legacy value (task-226 round 4, п.6).
+        // blocking would read a stale legacy value (build 226).
         defaults.set(sentencePauseStrength.legacyMilliseconds, forKey: RHVoiceSharedSettings.sentencePauseKey)
         defaults.set(Self.clampWordGap(wordGap), forKey: RHVoiceSharedSettings.wordGapKey)
         defaults.set(1.0, forKey: RHVoiceSharedSettings.pitchKey)
@@ -1339,7 +1337,7 @@ struct ContentView: View {
                     }
                 }
 
-                // Роздiл дiагностики ПРИБРАНО з iнтерфейсу (рiшення Андрiя 08.09.2026).
+                // Роздiл дiагностики ПРИБРАНО з iнтерфейсу (08.09.2026).
                 // Причина: забрати журнал користувач не може нi за яких налаштувань —
                 // розширенню заборонена будь-яка запис (доведено 26.08.2026), а системний
                 // журнал знiмається лише комп'ютером по кабелю. Перемикач, який нiчого не
@@ -1451,7 +1449,7 @@ struct ContentView: View {
                 readingSection
                     .padding(.horizontal, 12)
 
-                // Роздiл дiагностики ПРИБРАНО з iнтерфейсу (рiшення Андрiя 08.09.2026).
+                // Роздiл дiагностики ПРИБРАНО з iнтерфейсу (08.09.2026).
                 // Причина: забрати журнал користувач не може нi за яких налаштувань —
                 // розширенню заборонена будь-яка запис (доведено 26.08.2026), а системний
                 // журнал знiмається лише комп'ютером по кабелю. Перемикач, який нiчого не
@@ -1595,7 +1593,7 @@ struct ContentView: View {
 
             // Кеш із моделі, а не прямий виклик до контейнера: тіло view виконується
             // на main під час обходу VoiceOver, а containerURL/stat на macOS 26
-            // може заблокуватись (task-082).
+            // може заблокуватись.
             if let url = model.debugLogShareURL {
                 ShareLink(item: url) {
                     Label("Поділитись журналом застосунку", systemImage: "square.and.arrow.up")
@@ -1758,7 +1756,7 @@ private struct PersonalDictionaryView: View {
                 )
             }
             .onAppear(perform: reload)
-            // ⭐05.10.2026: було `confirmationDialog` (аркуш знизу). Замір Андрія:
+            // ⭐05.10.2026: було `confirmationDialog` (аркуш знизу). Замір:
             // VoiceOver бачить ЛИШЕ кнопку «Видалити», «Скасувати» недосяжна, хоча
             // жест «зиґзаґ» вікно закриває. В `alert` обидві кнопки лежать в одному
             // контейнері, тому VoiceOver проходить по них підряд.
@@ -2027,8 +2025,8 @@ private struct AbbreviationDictionaryView: View {
                 readImportFile(url)
             }
             // ⭐01.10.2026: у цього діалогу не був заданий `titleVisibility` — питання
-            // не озвучувалось. ⭐05.10.2026: правка пішла мимо, справжня скарга Даші
-            // і замір Андрія — «Скасувати» недосяжна для VoiceOver в аркуші знизу.
+            // не озвучувалось. ⭐05.10.2026: правка пішла мимо, справжня причина
+            // (замір) — «Скасувати» недосяжна для VoiceOver в аркуші знизу.
             // Тому тип вікна змінено на `alert`: обидві кнопки в одному контейнері.
             .alert(
                 pendingDeletion.map { String(format: NSLocalizedString("Видалити запис «%@»?", comment: ""), $0.abbreviation) } ?? NSLocalizedString("Видалити запис?", comment: ""),
@@ -2450,8 +2448,8 @@ private struct LicensesView: View {
                         Text(item.note)
                             .foregroundColor(.secondary)
                         if let url = item.url {
-                            // ⭐01.10.2026, скарга Дарʼї (бланк 240, п.6): «зачитується
-                            // і роль кнопки, і роль посилання». `Link` уже несе
+                            // ⭐01.10.2026, збірка 240: зачитувалась
+                            // і роль кнопки, і роль посилання. `Link` уже несе
                             // семантику посилання сам — наш `.accessibilityAddTraits(.isLink)`
                             // додавався ДРУГИМ, і VoiceOver називав обидві ролі.
                             // Прибрано; свій підпис лишаємо, бо він називає компонент.
@@ -2460,8 +2458,8 @@ private struct LicensesView: View {
                         }
                     }
                     .textSelection(.enabled)
-                    // ⭐01.10.2026, та сама скарга: «до кожного заголовку підтягується
-                    // весь текст розділу». Причина — склеєний `.accessibilityLabel`
+                    // ⭐01.10.2026, той самий аудит: до кожного заголовку підтягувався
+                    // весь текст розділу. Причина — склеєний `.accessibilityLabel`
                     // на групі з `children: .contain`: спершу читався весь блок
                     // одним шматком, а потім він же по частинах. Підпис прибрано,
                     // `.contain` лишаємо — внутрішні елементи читаються окремо,

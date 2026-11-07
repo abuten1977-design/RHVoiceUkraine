@@ -336,8 +336,8 @@ rm -rf UkrainianVoicesApp/build
 ## 11. Test Build Errors (Actual Output)
 
 ```
-fatal error: module map file '/Users/andriybutenko/Projects/RHVoiceUkraine/UkrainianVoicesApp/build/GeneratedModuleMaps-iphoneos/RHVoiceCoreEngine.modulemap' not found
-fatal error: module map file '/Users/andriybutenko/Projects/RHVoiceUkraine/UkrainianVoicesApp/build/GeneratedModuleMaps-iphoneos/RHVoiceBridge.modulemap' not found
+fatal error: module map file '<repo>/UkrainianVoicesApp/build/GeneratedModuleMaps-iphoneos/RHVoiceCoreEngine.modulemap' not found
+fatal error: module map file '<repo>/UkrainianVoicesApp/build/GeneratedModuleMaps-iphoneos/RHVoiceBridge.modulemap' not found
 
 warning: Multiple targets match implicit dependency for product reference 'RHVoiceKit.framework'.
 

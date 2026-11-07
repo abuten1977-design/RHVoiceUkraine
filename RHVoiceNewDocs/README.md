@@ -17,7 +17,6 @@ commit hashes are exact and copy‑paste‑safe.
 - GitHub repo: `abuten1977-design/RHVoiceUkraine`
 - Active working branch: `ci/macos-gates-2026-04-26`
 - Documented commit (HEAD at time of writing): `f9c1c6c0` ("Fix SSML pauses and add word gap")
-- Local clean clone used while writing: `/home/butenhome/aiwork/copilot/RHVoiceUkraine_task008`
 
 ## How to read these docs
 

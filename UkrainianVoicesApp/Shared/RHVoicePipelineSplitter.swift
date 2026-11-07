@@ -50,7 +50,7 @@ enum RHVoicePipelineSplitter {
         // OWN `RHVoiceSilenceAnalyzer.trimMidSentenceSilence` trims up to
         // 250ms off BOTH sides of a `continuesSentence` seam — so without
         // this, the tag's removal and the trimmer's default combine to erase
-        // the very pause FACT 6 said the seam would keep (task-226 round 8,
+        // the very pause FACT 6 said the seam would keep (build 226,
         // measured on real captions: "Файли GIF і наклейки" + "Зображення").
         // Only the fragment(s) that actually lost a tag at their edge are
         // touched — a seam with no orphaned tag keeps its `continuesSentence`
@@ -112,11 +112,11 @@ enum RHVoicePipelineSplitter {
                         // together into a single word, and the engine tokenizes purely
                         // on whitespace (`core/document.hpp:518-533`), so that glued run
                         // becomes one mispronounced token instead of two words
-                        // (task-226 round 3). Other dropped tags (say-as, lang, prosody,
+                        // (build 226). Other dropped tags (say-as, lang, prosody,
                         // sub, phoneme, emphasis, voice, mark, unknown …) sit INSIDE a
                         // single word/phrase, not between two text nodes — a marker
                         // there turns e.g. `<say-as>PDF</say-as>-файл` into
-                        // "PDF -файл" (task-226 round 4).
+                        // "PDF -файл" (build 226).
                         output.append(droppedTagMarker)
                     }
                     tag.removeAll(keepingCapacity: true)
@@ -178,7 +178,7 @@ enum RHVoicePipelineSplitter {
         // tag's opening bracket (e.g. a dropped-tag marker right before a
         // `<break/>` that follows immediately) — that reads as a spurious
         // double space once the tag's own separating logic adds its own space
-        // on the other side (task-226 round 6, п.5).
+        // on the other side (build 226).
         return next != "<" && !isClosingPunctuation(next)
     }
 
@@ -200,8 +200,8 @@ enum RHVoicePipelineSplitter {
     // upstream sends them) sit BETWEEN two sibling text nodes with nothing
     // else in between. Every other dropped tag (say-as, lang, prosody, sub,
     // phoneme, emphasis, voice, mark, unknown …) sits INSIDE one text run —
-    // marking those would insert a space in the middle of a word (task-226
-    // round 4, e.g. `<say-as>PDF</say-as>-файл`).
+    // marking those would insert a space in the middle of a word (build
+    // 226, e.g. `<say-as>PDF</say-as>-файл`).
     private static let sentenceOrParagraphBoundaryTagNames: Set<String> = [
         "s", "p", "sentence", "paragraph"
     ]
@@ -443,7 +443,7 @@ enum RHVoicePipelineSplitter {
     // fragments at their raw text boundary (no tag was dropped here, the
     // fragments were just split) has the exact same "two non-space characters
     // meeting" problem — a long title ending mid-word plus a short next
-    // fragment produced `новекнопка` as one token (task-226 round 4, п.2).
+    // fragment produced `новекнопка` as one token (build 226).
     private static func appendMergedFragmentText(_ base: inout String, _ addition: String) {
         if needsSeparatingSpace(previous: base.last, next: addition.first) {
             base += " "
@@ -457,14 +457,14 @@ enum RHVoicePipelineSplitter {
     /// silently drops it) or FACT 5 (no text before: `core/document.hpp:
     /// 235-243`, the break command needs an already-created `TokStructure`,
     /// which only the first text token creates). Rather than rescuing it by
-    /// merging fragments together (task-226 round 6 — this cascaded: with
+    /// merging fragments together (an earlier build 226 attempt — this cascaded: with
     /// the sentence pause enabled, EVERY sentence ends in a break tag, so
     /// the merge chained the whole text back into one fragment), the tag is
     /// simply deleted. No pause is lost: the fragment boundary itself is a
     /// separate engine utterance, and `language::insert_pauses`
     /// (`core/language.cpp:1827-1838`) already puts a silence segment at the
     /// start and end of every utterance — the seam already has a pause
-    /// without the tag (task-226 round 7).
+    /// without the tag (build 226).
     private static func removeOrphanedBreakTags(from text: String) -> OrphanBreakCleanup {
         guard text.range(of: #"<\s*break\b[^>]*/\s*>"#, options: [.regularExpression, .caseInsensitive]) != nil else {
             return OrphanBreakCleanup(text: text, removedLeadingOrphan: false, removedTrailingOrphan: false)
@@ -684,7 +684,7 @@ enum RHVoicePipelineSplitter {
 
     /// Result of `removeOrphanedBreakTags`: the cleaned fragment text, plus
     /// which edge(s) of the fragment lost a break tag that relied on
-    /// `insert_pauses`'s own seam silence (task-226 round 8) — see the call
+    /// `insert_pauses`'s own seam silence (build 226) — see the call
     /// site in `pipelineFragments` for how this feeds back into
     /// `continuesSentence` on the neighboring fragment.
     private struct OrphanBreakCleanup {

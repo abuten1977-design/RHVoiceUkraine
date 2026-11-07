@@ -2,8 +2,8 @@ import XCTest
 
 /// Тести на механізм, що знімає залежність від одноразової Darwin-нотифікації:
 /// розширення саме помічає появу/зникнення завантаженого голосу.
-/// Борг, заради якого це написано: «англійський голос мовчить до ДРУГОГО
-/// перезавантаження» (docs/DEBTS.md, розбір 31.08.2026).
+/// Дефект, заради якого це написано: англійський голос мовчить до ДРУГОГО
+/// перезавантаження (розбір 31.08.2026).
 final class RHVoiceDownloadedVoicesWatcherTests: XCTestCase {
     private var tempRoot: URL!
 
@@ -124,7 +124,7 @@ final class RHVoiceDownloadedVoicesWatcherTests: XCTestCase {
         XCTAssertEqual(watcher.decide(signature: "1:bdl@100", now: 9999), .doNothing)
     }
 
-    // MARK: - Наскрізний сценарій Даниїла
+    // MARK: - Наскрізний сценарій (31.08.2026)
 
     func testDownloadThenSpeakIsNoticedWithoutAnySignal() throws {
         // Рушій піднявся, коли завантажених голосів ще не було.

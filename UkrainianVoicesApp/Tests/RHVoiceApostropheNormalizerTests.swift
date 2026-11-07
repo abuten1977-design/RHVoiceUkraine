@@ -241,7 +241,7 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
     }
 
     func testWeekdayAbbreviationsWithDatesNormalize() {
-        // Формати з багрепорту Даші (build 187): пт, 17.07.2026 / пт 17.07.2026 / пт17.07.2026 / Нд19.07.2026
+        // Формати з багрепорту (build 187): пт, 17.07.2026 / пт 17.07.2026 / пт17.07.2026 / Нд19.07.2026
         let friday = "п'ятниця, сімнадцяте липня дві тисячі двадцять шостого року"
         XCTAssertEqual(RHVoiceApostropheNormalizer.normalizeInTextSegments("пт, 17.07.2026"), friday)
         XCTAssertEqual(RHVoiceApostropheNormalizer.normalizeInTextSegments("пт 17.07.2026"), friday)
@@ -267,8 +267,8 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
     }
 
     func testPlainTextPlusPhoneNumbersReadDigitByDigitInGroups() {
-        // Баг Даші (build 187): суцільний +380… читався мільйонами.
-        // Групування суцільного номера — за форматом Андрія: +38 067 344 91 61.
+        // Баг (build 187): суцільний +380… читався мільйонами.
+        // Групування суцільного номера: +38 067 344 91 61.
         XCTAssertEqual(
             RHVoiceApostropheNormalizer.normalizeInTextSegments("Телефон +380673449161.", phoneReadingMode: .digits),
             "Телефон плюс три вісім, нуль шість сім, три чотири чотири, дев'ять один, шість один."
@@ -408,7 +408,7 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
 
     func testTelephoneSayAsDoesNotTreatArithmeticPlusAsPhonePrefix() {
         // Арифметичний плюс не робить число телефоном. Раніше «+» лишався
-        // сирим і рушій його мовчки пропускав (аудит Даші, збірка 206, п.15) —
+        // сирим і рушій його мовчки пропускав (аудит доступності, збірка 206) —
         // тепер він вимовляється словом «плюс».
         XCTAssertEqual(
             RHVoiceApostropheNormalizer.normalizeInTextSegments(#"<say-as interpret-as="telephone">10+ 453449161</say-as>"#),
@@ -463,7 +463,7 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
         )
     }
 
-    // Рішення Андрія 28.09.2026: коса риска між числами читається НАЗВОЮ ДРОБУ
+    // Рішення 28.09.2026: коса риска між числами читається НАЗВОЮ ДРОБУ
     // («одна друга»), а не «один дріб два» — так каже людина і так учать у школі.
     func testSlashFractionsAreSpokenAsFractionNames() {
         XCTAssertEqual(
@@ -496,7 +496,7 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
         )
     }
 
-    // Нуль попереду — це дата або код, а не дріб (рішення Андрія 28.09.2026).
+    // Нуль попереду — це дата або код, а не дріб (рішення 28.09.2026).
     func testLeadingZeroIsNotTreatedAsFraction() {
         XCTAssertEqual(
             RHVoiceApostropheNormalizer.normalizeInTextSegments("Дата 03/11."),
@@ -676,7 +676,7 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
             RHVoiceApostropheNormalizer.normalizeInTextSegments("17:05"),
             "сімнадцята година п'ять хвилин"
         )
-        // Рішення Андрія 28.09.2026: нульова година -> «нуль годин».
+        // Рішення 28.09.2026: нульова година -> «нуль годин».
         XCTAssertEqual(
             RHVoiceApostropheNormalizer.normalizeInTextSegments("00:22"),
             "нуль годин двадцять дві хвилини"
@@ -774,7 +774,7 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
     }
 
     // Раніше римські числа лишалися сирими, і рушій читав «III» як «айіі»
-    // (аудит Даші, збірка 206, п.29) — тепер вони стають числівниками.
+    // (аудит доступності, збірка 206) — тепер вони стають числівниками.
     func testRomanNumeralsAreSpokenAsNumbers() {
         XCTAssertEqual(
             RHVoiceApostropheNormalizer.normalizeInTextSegments("Розділ III готовий."),
@@ -935,7 +935,7 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
         )
     }
 
-    // MARK: - Фікси за аудитом Даші (збірка 206, 01.08.2026)
+    // MARK: - Фікси за аудитом доступності (збірка 206, 01.08.2026)
 
     func testStandalonePlusBeforeNumberIsSpoken() {
         // Пункт 15: «Зараховано +9 000.00» — плюс губився.
@@ -1070,7 +1070,7 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
         )
     }
 
-    // MARK: - Стражі після критика (18.08.2026)
+    // MARK: - Стражі (18.08.2026)
 
     func testVerbalizedDotAmountWithNarrowNoBreakSpace() {
         // Банки і iOS групують розряди нерозривними пробілами (U+202F, U+00A0):
@@ -1167,7 +1167,7 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
     func testMeasuredLetterINameRequestBecomesTheLetterItself() {
         // Рядок ЗНЯТИЙ з живого iPhone 12 / iOS 26.6.1, збірка 226, журнал
         // cap26_2026-09-06.txt. Остання буква у назві — ЛАТИНСЬКА i (U+0069),
-        // саме через неї Андрій чув «ай» у кінці фрази.
+        // саме через неї на слух було «ай» у кінці фрази.
         let measured = "<speak><lang xml:lang=\"uk\"><prosody rate=\"400.0%\"> білорусько-українська \u{0069} </prosody></lang></speak>"
         XCTAssertEqual(RHVoiceApostropheNormalizer.normalizeStandaloneLetterNameRequest(measured), "і")
     }
@@ -1261,7 +1261,7 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
         // Рядок ЗНЯТИЙ з живого iPhone 12 / iOS 26.6.1, збірка 230, журнал
         // /tmp/cap_g_2026-09-14_0957.txt. iOS шле не саму літеру, а її
         // юнікодну назву, перекладену наполовину: латинське «ghe» + «піднесення».
-        // Андрій незалежно підтвердив на слух: чув «г піднесення».
+        // На слух підтверджено: звучить «г піднесення».
         let measured = "<speak><lang xml:lang=\"uk\"><prosody pitch=\"-10.000004%\" rate=\"190.00002%\"> ghe, піднесення </prosody></lang></speak>"
         XCTAssertEqual(RHVoiceApostropheNormalizer.normalizeStandaloneLetterNameRequest(measured), "тверде ґе")
     }
@@ -1285,7 +1285,7 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
     }
 
     func testCapitalGheGetsTheDistinctName() {
-        // 14.09 велику «Ґ» лишали як є. 08.10.2026 Андрій на Маці: «ґ» на слух
+        // 14.09 велику «Ґ» лишали як є. 08.10.2026 на Маці: «ґ» на слух
         // не відрізнити від «г» — тепер і велика звучить «тверде ґе».
         let capital = "<speak><lang xml:lang=\"uk\">Велика <say-as interpret-as=\"characters\">ґ</say-as></lang></speak>"
         XCTAssertEqual(RHVoiceApostropheNormalizer.normalizeStandaloneLetterNameRequest(capital), "Велика тверде ґе")
@@ -1299,7 +1299,7 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
         // Рядки ЗНЯТІ з живого iPhone 17 / iOS 27.2, збірка 232, журнал
         // /tmp/caps27b.txt на Маці. При увімкненому вводі ВЕЛИКИМИ iOS ставить
         // перед описом слово «Велика», через що звірка цілого рядка не
-        // спрацьовувала і буква читалась дослівно (скарга Андрія 18.09).
+        // спрацьовувала і буква читалась дослівно (18.09).
         let cases = [
             ("<speak><lang xml:lang=\"uk-UA\">Велика   білорусько-українська i </lang></speak>", "Велика і"),
             ("<speak><lang xml:lang=\"uk-UA\">Велика   українська ї </lang></speak>", "Велика є"),
@@ -1324,7 +1324,7 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
     // MARK: - macOS: англійські назви Unicode (замір на Маці 08.10.2026)
 
     func testMeasuredMacModifierLetterApostropheNameIsSpokenAsApostrophe() {
-        // Рядки ЗНЯТІ з Мака 08.10.2026 (macOS 26.6.2, 1.0.2): Андрій ішов по
+        // Рядки ЗНЯТІ з Мака 08.10.2026 (macOS 26.6.2, 1.0.2): перехід по
         // літерах через український апостроф, VoiceOver слав англійську назву.
         let plain = "<speak><prosody rate=\"160.00002%\"><lang xml:lang=\"uk\"><voice name=\"\">modifier letter apostrophe</voice></lang></prosody></speak>"
         let lowered = "<speak><prosody rate=\"160.00002%\"><lang xml:lang=\"uk\"><voice name=\"\"><prosody pitch=\"-40.0%\">modifier letter apostrophe</prosody></voice></lang></prosody></speak>"
@@ -1417,7 +1417,7 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
     }
 
     func testWordsContainingGheAreNotTouched() {
-        // Слова з «ґ» усередині Андрій 14.09 почув правильно — суцільне читання
+        // Слова з «ґ» усередині 14.09 звучали правильно — суцільне читання
         // не ламається. Правило не повинно в них лізти.
         for text in ["<speak>ґанок,</speak>", "<speak>ґудзик,</speak>", "<speak>ґрунт</speak>", "<speak>дзиґа</speak>"] {
             XCTAssertNil(RHVoiceApostropheNormalizer.normalizeStandaloneLetterNameRequest(text))
@@ -1456,9 +1456,9 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
     // MARK: - iOS 26 vs iOS 27 letter-name shapes (measured 2026-09-08)
     //
     // iOS 26 sends the letter-name phrase as ONE text run — see
-    // ~/aiwork/copilot/cap_letters_2026-09-08_ios26.txt. iOS 27 sends the SAME
+    // cap_letters_2026-09-08_ios26.txt. iOS 27 sends the SAME
     // phrase as THREE separate `<s>` sentences (name, pause, alphabet word) —
-    // see ~/rhvoice/cap27_letters_2026-09-08.txt (Mac, ssh andrey@10.164.231.25).
+    // see the iOS 27 capture (замір на Mac, 08.09.2026).
     // Both forms below are copied verbatim from those captures.
 
     func testIOS26CaptureLetterINameBecomesTheLetterItself() {
@@ -1543,7 +1543,7 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
         // «гривень» — не заміряно. Перевіримо, коли дійдуть руки до сум.
     }
 
-    // MARK: - WhatsApp: номер, розірваний комами (скарга Андрія 31.08.2026)
+    // MARK: - WhatsApp: номер, розірваний комами (31.08.2026)
 
     func testCommaSplitPhoneFromWhatsAppIsNotReadAsDecimalFraction() {
         // Саме такий вигляд номера заміряно 23.08.2026 у WhatsApp: кожна цифра
@@ -1581,7 +1581,7 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
 
     func testAmountWithPlusAndCentsIsReadAsAmount() {
         // Колишній сторож дефекту 05.10.2026 («+12 345 678,90» читалось телефоном,
-        // копійки — сирими). Полагоджено 19.10.2026 (корпус 2.2, рішення Андрія):
+        // копійки — сирими). Полагоджено 19.10.2026 (корпус 2.2):
         // копійки після числа зі знаком «+» — це сума, номер копійок не має.
         let result = RHVoiceApostropheNormalizer.normalizeInTextSegments("Сума +12 345 678,90 гривень")
         XCTAssertEqual(result, "Сума плюс дванадцять мільйонів триста сорок п'ять тисяч шістсот сімдесят вісім цілих дев'яносто сотих гривень")
@@ -1607,7 +1607,7 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
         XCTAssertFalse(result.contains("десятих"), "\(result)")
     }
 
-    // ⭐06.10.2026, проба Андрія на складанні 244: номер у WhatsApp заговорив
+    // ⭐06.10.2026, проба на складанні 244: номер у WhatsApp заговорив
     // ЦИФРАМИ, а перемикач «групами» не діяв. Ланцюжок одиночних цифр зводиться
     // докупи і ріжеться своїми розмірами груп.
     func testUkrainianDigitChainIsReadInGroupsInGroupsMode() {
@@ -1618,8 +1618,8 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
     }
 
     // Код країни — окремою групою за таблицею E.164, решта по три цифри,
-    // остача (одна або дві цифри) — останньою групою. Рішення Андрія 06.10.2026
-    // після проби на 245: «не важно как принято, главное чтобы было удобно слушать».
+    // остача (одна або дві цифри) — останньою групою. Рішення 06.10.2026
+    // після проби на 245: не як заведено, а щоб було зручно слухати.
     func testForeignSolidPhoneSeparatesCountryCode() {
         XCTAssertEqual(
             RHVoiceApostropheNormalizer.normalizeInTextSegments("Телефон +12025550173."),
@@ -1644,7 +1644,7 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
     }
 
     // Якщо пробіли вже стоять у тексті — межі груп НЕ переставляємо: саме так
-    // Андрій почув «+1 220 330 555» правильно на складанні 244.
+    // «+1 220 330 555» звучав правильно на складанні 244.
     func testForeignPhoneWithGivenGroupsIsNotRegrouped() {
         XCTAssertEqual(
             RHVoiceApostropheNormalizer.normalizeInTextSegments("Телефон +1 220 330 555."),
@@ -1677,7 +1677,7 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
         XCTAssertTrue(result.contains("1 2 3") || result.contains("один"), "\(result)")
     }
 
-    // MARK: - Корпус 2.2, розбір помилок з Андрієм 19.10.2026 (docs/DEBTS_NORMALIZATION.md)
+    // MARK: - Корпус 2.2, розбір помилок 19.10.2026
     // Кожен рядок — приклад із корпусу або його межа («не чіпати»). Очікування зняті
     // справжнім нормалізатором на Маці й перевірені очима до запису.
 
@@ -1749,7 +1749,7 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
     }
 
     func testCorpus22CriticGuardsOf2026_10_19() {
-        // Незалежний критик 19.10.2026 знайшов ці поломки нових правил прогоном; тепер — сторожі.
+        // 19.10.2026 прогін знайшов ці поломки нових правил; тепер — сторожі.
         let cases: [(String, String)] = [
             ("XIX-XX ст.", "дев'ятнадцять-двадцять ст."),
             ("ІІ-ІІІ ступеня", "два-три ступеня"),

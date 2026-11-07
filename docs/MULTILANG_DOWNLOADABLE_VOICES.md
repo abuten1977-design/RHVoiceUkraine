@@ -31,20 +31,20 @@ Alan/Evgeniy-Eng/Lyubov НЕ включені: Alan — ліцензія не з
 `meta.json` (id, engineName, displayName, bcp47, gender, sampleText).
 На iOS з усіх файлів знято FileProtection (читання на заблокованому екрані).
 
-## Як голос підхоплює движок
+## Як голос підхоплює рушій
 
 `RHVoice_init_params.resource_paths` — офіційний механізм ядра RHVoice
 (NULL-terminated список папок з voice.info). Обидва мости
 (`RHVoiceCore/Bridge/Sources/RHVoiceEngine.mm` і `RHVoiceKit/Sources/RHVoiceEngine.mm`)
 сканують папку завантажених голосів на init. Після download/delete застосунок
 шле Darwin-нотифікацію `com.rhvoice.UkrainianVoices.downloadedVoicesChanged` —
-движки переініціалізуються при наступному синтезі, кеші списків оновлюються.
+рушії переініціалізуються при наступному синтезі, кеші списків оновлюються.
 
 ## Як голос бачить система
 
 `UkrainianSpeechSynthesizer.speechVoices` = 4 вбудовані + динамічний список із
-кеша `RHVoiceDownloadedVoicesCache` (без файлового I/O на гарячому шляху —
-урок task-082/086 про зависання containerURL на macOS 26). Застосунок після
+кешу `RHVoiceDownloadedVoicesCache` (без файлового I/O на гарячому шляху —
+раніше виклик containerURL на macOS 26 вішав застосунок). Застосунок після
 зміни складу викликає `AVSpeechSynthesisProviderVoice.updateSpeechVoices()`.
 
 ## Ключові файли

@@ -1,40 +1,40 @@
-# Чек-лист перед компиляцией (PRE-BUILD CHECKLIST)
+# Чек-лист перед компіляцією (PRE-BUILD CHECKLIST)
 
-Перед каждым запуском сборки (Build) я, ИИ-кодер (Kiro), обязан проверить:
-- [ ] **Синтаксис:** Нет ли пропущенных скобок, опечаток или неразрешенных конфликтов слияния (merge conflicts)?
-- [ ] **Правила ARC:** Везде ли корректно используются `__bridge_retained` (при передаче NSData в C++) и `__bridge_transfer` (при возврате из C++)? Нет ли риска утечек памяти?
-- [ ] **Потокобезопасность:** Нет ли синхронных блокировок (locks/mutex) внутри `internalRenderBlock`? Исключены ли функции `usleep` в аудиопотоке?
-- [ ] **VoiceOver UI:** Применены ли трейты `.adjustable` ко всем слайдерам?
+Перед кожним запуском збірки (Build) я, ШІ-кодер (Kiro), зобов'язаний перевірити:
+- [ ] **Синтаксис:** Чи немає пропущених дужок, одруківок або нерозв'язаних конфліктів злиття (merge conflicts)?
+- [ ] **Правила ARC:** Чи всюди коректно використовуються `__bridge_retained` (під час передавання NSData в C++) і `__bridge_transfer` (під час повернення з C++)? Чи немає ризику витоків пам'яті?
+- [ ] **Потокобезпечність:** Чи немає синхронних блокувань (locks/mutex) усередині `internalRenderBlock`? Чи виключено функції `usleep` в аудіопотоці?
+- [ ] **VoiceOver UI:** Чи застосовано трейти `.adjustable` до всіх повзунків?
 
-**Только после того, как все 4 пункта подтверждены по коду, разрешается запускать сборку.**
+**Лише після того, як усі 4 пункти підтверджено за кодом, дозволяється запускати збірку.**
 
 ---
 
-## Конкретные файлы для проверки:
+## Конкретні файли для перевірки:
 
 ### 1. RHVoiceEngine.mm
-- `play_speech_callback`: использует `__bridge_retained` для передачи NSData в C++ буфер
-- `synthesizeStreaming:`: использует `__bridge_transfer` для возврата NSData из C++ буфера
-- `ThreadSafeRingBuffer<void*, 1024>`: нет блокировок в push/pop
+- `play_speech_callback`: використовує `__bridge_retained` для передавання NSData в C++ буфер
+- `synthesizeStreaming:`: використовує `__bridge_transfer` для повернення NSData з C++ буфера
+- `ThreadSafeRingBuffer<void*, 1024>`: немає блокувань у push/pop
 
 ### 2. UkrainianSpeechSynthesizer.swift
-- `internalRenderBlock`: НЕТ `usleep`, НЕТ циклов ожидания
-- Возвращает тишину если данных нет
-- `outputDataQueue.sync`: только для чтения данных, не для ожидания
+- `internalRenderBlock`: НЕМАЄ `usleep`, НЕМАЄ циклів очікування
+- Повертає тишу, якщо даних немає
+- `outputDataQueue.sync`: лише для читання даних, не для очікування
 
-### 3. ContentView.swift и SettingsView.swift
-- Все `Slider` имеют `.accessibilityAddTraits(.isAdjustable)`
-- Все `Slider` имеют `.accessibilityLabel`, `.accessibilityValue`, `.accessibilityHint`
+### 3. ContentView.swift і SettingsView.swift
+- Усі `Slider` мають `.accessibilityAddTraits(.isAdjustable)`
+- Усі `Slider` мають `.accessibilityLabel`, `.accessibilityValue`, `.accessibilityHint`
 
 ### 4. Package.swift
-- Добавлена зависимость `sentry-cocoa`
-- Sentry инициализирован в `UkrainianVoicesApp.swift`
+- Додано залежність `sentry-cocoa`
+- Sentry ініціалізовано в `UkrainianVoicesApp.swift`
 
 ---
 
-## Если найдена ошибка:
-1. **НЕ КОМПИЛИРОВАТЬ**
-2. Исправить ошибку
-3. Вернуться к чек-листу
-4. Проверить все пункты снова
-5. Только потом компилировать
+## Якщо знайдено помилку:
+1. **НЕ КОМПІЛЮВАТИ**
+2. Виправити помилку
+3. Повернутися до чек-листа
+4. Перевірити всі пункти знову
+5. Лише потім компілювати

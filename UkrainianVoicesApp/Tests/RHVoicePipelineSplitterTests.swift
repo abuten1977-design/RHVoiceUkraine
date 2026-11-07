@@ -59,13 +59,13 @@ final class RHVoicePipelineSplitterTests: XCTestCase {
         )
     }
 
-    // task-226 round 6: a break tag right at a sentence boundary ("Перше
+    // Build 226: a break tag right at a sentence boundary ("Перше
     // речення.<break/> Друге речення.") has no text after it in fragment 1
     // within that fragment — merging the two sentences into one fragment was
-    // round 6's fix (FACT 4/5), but merging on "ends with a break tag"
+    // an earlier fix (FACT 4/5), but merging on "ends with a break tag"
     // cascades: with the sentence pause enabled every sentence ends in a
-    // break tag, so the whole text collapsed into one fragment (task-226
-    // round 7 critic measurement). Round 7 replaces the merge with deleting
+    // break tag, so the whole text collapsed into one fragment (build 226,
+    // measured). The current code replaces the merge with deleting
     // the orphaned tag instead — the fragment boundary itself still gives a
     // pause (`language::insert_pauses`, core/language.cpp:1827-1838, puts
     // silence at the start/end of every utterance) — so this is back to 2
@@ -121,7 +121,7 @@ final class RHVoicePipelineSplitterTests: XCTestCase {
         XCTAssertEqual(RHVoicePipelineSplitter.textCharacterCount(in: fragments[0]), "Версія 3.14 працює стабільно.".count)
     }
 
-    // task-226 round 3, головний тест заходу. ФАКТ A: pipelineBodyByRemovingWrapperTags
+    // Збірка 226, головний тест цієї правки. ФАКТ A: pipelineBodyByRemovingWrapperTags
     // відкидав теги <s>/<lang>, лишаючи на їх місці НІЧОГО — сусідні текстові
     // вузли зливались в одне слово. ФАКТ B (core/document.hpp:518-533): двигун
     // ріже текст на токени лише по пробілах, тож "наклейкиКнопка" — одне слово,
@@ -137,8 +137,8 @@ final class RHVoicePipelineSplitterTests: XCTestCase {
         XCTAssertTrue(fragments[0].contains("наклейки Кнопка"), "exactly one separating space must appear where the tags were dropped")
     }
 
-    // Той самий сценарій, але роль не остання (три речення) — паузи Андрій не
-    // просив, але склейка тегом-відкиданням лишається реальним ризиком
+    // Той самий сценарій, але роль не остання (три речення) — пауза тут не
+    // потрібна, але склейка тегом-відкиданням лишається реальним ризиком
     // незалежно від того, чи є слово роллю зі списку.
     func testAdjacentSentenceTagsWithoutSpaceDoNotGlueWordsAcrossThreeSentences() {
         let fragments = RHVoicePipelineSplitter.sentencePipelineFragments(
@@ -163,7 +163,7 @@ final class RHVoicePipelineSplitterTests: XCTestCase {
         XCTAssertFalse(joined.contains("  "), "no double spaces should appear around a preserved tag")
     }
 
-    // task-226 round 4, п.1: `RHVoiceApostropheNormalizer` wraps every
+    // Build 226: `RHVoiceApostropheNormalizer` wraps every
     // two-plus-letter Latin abbreviation in `<say-as interpret-as="characters">`
     // on EVERY request. The splitter drops that tag when building the pipeline
     // body — before this fix it inserted a marker (later resolved to a space)
@@ -182,7 +182,7 @@ final class RHVoicePipelineSplitterTests: XCTestCase {
         XCTAssertFalse(joined.contains("PDF -"), "dropping <say-as> around a Latin abbreviation must not insert a space before the following hyphen")
     }
 
-    // task-226 round 4, п.1 (same failure, opening quote): the dropped
+    // Build 226 (same failure, opening quote): the dropped
     // <say-as> tag also sat right after "«" — a marker there produced
     // "« VPN»" instead of "«VPN»". Dictionary disabled for the same reason as
     // above ("VPN" is also a bundled dictionary entry).
@@ -195,7 +195,7 @@ final class RHVoicePipelineSplitterTests: XCTestCase {
         XCTAssertFalse(joined.contains("« VPN"), "dropping <say-as> right after an opening quote must not insert a space")
     }
 
-    // task-226 round 4, п.2: `mergeSmallPipelineFragments` used to glue a short
+    // Build 226: `mergeSmallPipelineFragments` used to glue a short
     // trailing fragment onto the previous one with plain `+=`, with no
     // separator — reproduced here with NO tags at all, so this only exercises
     // the merge step, not the dropped-tag marker from п.1.
@@ -207,7 +207,7 @@ final class RHVoicePipelineSplitterTests: XCTestCase {
         XCTAssertFalse(joined.contains("новекнопка"), "merging a short fragment into the previous one must not glue the last word of one onto the first word of the next")
     }
 
-    // task-226 round 8. FACT 6 (`core/language.cpp:1827-1838`) says the seam
+    // Build 226. FACT 6 (`core/language.cpp:1827-1838`) says the seam
     // between two fragments keeps its pause even after the orphaned break
     // tag is deleted, because `insert_pauses` puts silence at the start/end
     // of every engine utterance regardless of tags. But
@@ -239,7 +239,7 @@ final class RHVoicePipelineSplitterTests: XCTestCase {
 
     // Кілька довжин назви елемента (19–30 символів) і кілька ролей зі списку
     // `RHVoiceTextBreaks.roleWordsRequiringPauseBeforeLastSentence` — заміри
-    // критика (564 з 14880) показали дефект саме в цьому діапазоні довжин.
+    // (564 з 14880) показали дефект саме в цьому діапазоні довжин.
     func testOrphanedPauseTagRemovalClearsContinuesSentenceAcrossElementLengthsAndRoles() {
         let cases: [(elementText: String, role: String)] = [
             ("Налаштування конфіденційності", "Зображення"),
