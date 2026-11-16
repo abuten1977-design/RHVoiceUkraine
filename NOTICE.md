@@ -82,6 +82,7 @@ MAGE (GPLv3) у збірку **не входить** — перевірено п
 | **Natalia** | Наталія Чехаль | Artem Plaksin, Volodymyr Pyrih, Tomasz Bilecki, Zvonimir Stanecic | LGPL-2.1 ([текст](LICENSES/LGPL-2.1.txt)) |
 | **Marianna** | Marianna Firtka, радіоведуча | Artem Plaksin, Volodymyr Pyrih, Maryna Herelyuk, Sergey Parshakov, Beka Gozalishvili | CC BY-ND 4.0 ([текст](LICENSES/CC-BY-ND-4.0.txt)) |
 | **Volodymyr** | Володимир Беглов | команда проєкту «Синтезатор української мови» | CC BY-ND 4.0 ([текст](LICENSES/CC-BY-ND-4.0.txt)) |
+| **Iryna** | Ірина Басараб | записи — ГО «Право вибору»; модель — команда проєкту «Синтезатор української мови» | CC BY-NC-ND 4.0 ([текст](LICENSES/CC-BY-NC-ND-4.0.txt)) |
 
 Контакти команди: <https://facebook.com/syntezator>, vp88.mobile@gmail.com,
 <https://rhvoice.su>

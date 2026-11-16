@@ -108,6 +108,13 @@ private let licenseItems: [LicenseItem] = [
         url: URL(string: "https://creativecommons.org/licenses/by-nd/4.0/")
     ),
     .init(
+        title: "Iryna",
+        license: "CC BY-NC-ND 4.0",
+        attribution: NSLocalizedString("Дикторка Ірина Басараб; записи — ГО «Право вибору»; модель — команда «Синтезатор української мови»", comment: ""),
+        note: NSLocalizedString("Український голос. Дані розповсюджуються без змін; ліцензія забороняє похідні та комерційне використання.", comment: ""),
+        url: URL(string: "https://creativecommons.org/licenses/by-nc-nd/4.0/")
+    ),
+    .init(
         title: NSLocalizedString("Англійські голоси: Ben, Clara, Sarah, Raj", comment: ""),
         license: "CMU / Festvox",
         attribution: NSLocalizedString("Carnegie Mellon University, корпус CMU ARCTIC", comment: ""),
@@ -220,6 +227,7 @@ private struct VoiceDefinition: Identifiable, Hashable {
         case "Marianna": return NSLocalizedString("Маріанна", comment: "")
         case "Natalia": return NSLocalizedString("Наталія", comment: "")
         case "Volodymyr": return NSLocalizedString("Володимир", comment: "")
+        case "Iryna": return NSLocalizedString("Ірина", comment: "")
         // Завантажені голоси приходять з ЛАТИНСЬКОЮ назвою («Ben», «Clara»…) —
         // свідоме рішення 14.09.2026: у роторі ім'я озвучує сам англійський
         // голос, а кирилиці він не читає, тож «Бен» звучало як тиша.
@@ -2522,7 +2530,7 @@ private struct VoiceOverHowToView: View {
                     NSLocalizedString("Натисніть Додати голос до ротора.", comment: ""),
                     NSLocalizedString("Виберіть мову Українська.", comment: ""),
                     NSLocalizedString("Знайдіть у списку RHVoice UA і розгорніть його подвійним дотиком.", comment: ""),
-                    NSLocalizedString("Виберіть голос: Anatol, Marianna, Natalia або Volodymyr.", comment: "")
+                    NSLocalizedString("Виберіть голос: Anatol, Iryna, Marianna, Natalia або Volodymyr.", comment: "")
                 ])
                 Text("У застосунку ці голоси підписані українськими літерами, наприклад «Анатол», а у VoiceOver — англійськими, «Anatol».")
                     .textSelection(.enabled)
@@ -2536,7 +2544,7 @@ private struct VoiceOverHowToView: View {
                     NSLocalizedString("Виберіть категорію Читання вголос, вкладку Голоси.", comment: ""),
                     NSLocalizedString("Натисніть кнопку додавання і виберіть мову Українська.", comment: ""),
                     NSLocalizedString("Розгорніть RHVoice UA.", comment: ""),
-                    NSLocalizedString("Виберіть голос: Anatol, Marianna, Natalia або Volodymyr.", comment: "")
+                    NSLocalizedString("Виберіть голос: Anatol, Iryna, Marianna, Natalia або Volodymyr.", comment: "")
                 ])
                 Text("У застосунку ці голоси підписані українськими літерами, наприклад «Анатол», а у VoiceOver — англійськими, «Anatol».")
                     .textSelection(.enabled)
@@ -2573,8 +2581,8 @@ private struct MacGuideView: View {
 
     private let sections: [GuideSection] = [
         GuideSection(title: "1. Як додати голос до VoiceOver", paragraphs: [
-            "Відкрийте Утиліту VoiceOver: коли VoiceOver увімкнено, натисніть VO+F8. Якщо клавіші F1–F12 у вас керують звуком і яскравістю, натисніть VO+Fn+F8. Виберіть категорію Читання вголос, вкладку Голоси. Натисніть кнопку додавання, виберіть мову Українська, розгорніть RHVoice UA і виберіть голос: Anatol, Marianna, Natalia або Volodymyr.",
-            "Примітка. У застосунку голоси підписані українськими літерами: Анатол, Маріанна, Наталія, Володимир.",
+            "Відкрийте Утиліту VoiceOver: коли VoiceOver увімкнено, натисніть VO+F8. Якщо клавіші F1–F12 у вас керують звуком і яскравістю, натисніть VO+Fn+F8. Виберіть категорію Читання вголос, вкладку Голоси. Натисніть кнопку додавання, виберіть мову Українська, розгорніть RHVoice UA і виберіть голос: Anatol, Iryna, Marianna, Natalia або Volodymyr.",
+            "Примітка. У застосунку голоси підписані українськими літерами: Анатол, Ірина, Маріанна, Наталія, Володимир.",
             "Перемикати додані голоси можна ротором голосів: утримуйте VO+Command+Shift, стрілкою вліво дійдіть до Голос, стрілкою вниз виберіть голос і відпустіть клавіші.",
             "Якщо голосів немає у списку, вимкніть і знову увімкніть VoiceOver (Command+F5) і повторіть."
         ]),

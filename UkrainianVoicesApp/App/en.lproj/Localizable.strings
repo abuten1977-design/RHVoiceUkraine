@@ -34,7 +34,7 @@
 "Вбудована мова" = "Built-in language";
 "Версія %@, збірка %@" = "Version %@, build %@";
 "Версія %@, збірка %@. Вихідний код цієї збірки позначено тегом build-%@ у репозиторії проєкту." = "Version %@, build %@. The source code for this build is tagged build-%@ in the project repository.";
-"Виберіть Anatol, Marianna, Natalia або Volodymyr." = "Choose Anatol, Marianna, Natalia, or Volodymyr.";
+"Виберіть Anatol, Iryna, Marianna, Natalia або Volodymyr." = "Choose Anatol, Iryna, Marianna, Natalia, or Volodymyr.";
 "Вибирає готовий множник темпу для голосу %@. Нормально не змінює системну швидкість VoiceOver." = "Selects a preset rate multiplier for the %@ voice. It does not normally change the VoiceOver system speed.";
 "Видалити" = "Delete";
 "Видалити %@" = "Delete %@";
@@ -309,7 +309,7 @@
 "Трохи швидше" = "A bit faster";
 "Тут можна задати, як читати будь-яке слово: скорочення, абревіатуру, ім'я чи назву." = "Here you can set how any word is read: an abbreviation, acronym, name, or title.";
 "У головному списку застосунку переконайтесь, що потрібні голоси RHVoice позначені як доступні. Кнопка «Прослухати» у налаштуваннях кожного голосу дає швидку перевірку звучання." = "In the app's main list, make sure the needed RHVoice voices are marked as available. The Play sample button in each voice's settings gives a quick sound check.";
-"У списку голосів виберіть Anatol, Marianna, Natalia або Volodymyr." = "In the voice list, select Anatol, Marianna, Natalia, or Volodymyr.";
+"У списку голосів виберіть Anatol, Iryna, Marianna, Natalia або Volodymyr." = "In the voice list, select Anatol, Iryna, Marianna, Natalia, or Volodymyr.";
 "У файлі немає коректних записів. Мій словник не змінено." = "The file contains no valid entries. My Dictionary was not changed.";
 "Увага: спільне сховище недоступне, зміни не зберігаються" = "Warning: shared storage unavailable, changes are not saved";
 "Увімкнено" = "On";
@@ -371,7 +371,7 @@
 "Натисніть Додати голос до ротора." = "Tap Add Voice to Rotor.";
 "Виберіть мову Українська." = "Choose Ukrainian.";
 "Знайдіть у списку RHVoice UA і розгорніть його подвійним дотиком." = "Find RHVoice UA in the list and expand it with a double tap.";
-"Виберіть голос: Anatol, Marianna, Natalia або Volodymyr." = "Choose a voice: Anatol, Marianna, Natalia, or Volodymyr.";
+"Виберіть голос: Anatol, Iryna, Marianna, Natalia або Volodymyr." = "Choose a voice: Anatol, Iryna, Marianna, Natalia, or Volodymyr.";
 "У застосунку ці голоси підписані українськими літерами, наприклад «Анатол», а у VoiceOver — англійськими, «Anatol»." = "In this app the voices are named in Ukrainian letters, for example “Анатол”; in VoiceOver they are named in English letters, “Anatol”.";
 "Увімкніть VoiceOver: Command+F5." = "Turn on VoiceOver: Command-F5.";
 "Відкрийте Утиліту VoiceOver: VO+F8. Якщо клавіші F1–F12 у вас керують звуком і яскравістю, натисніть VO+Fn+F8." = "Open VoiceOver Utility: VO-F8. If your F1–F12 keys control sound and brightness, press VO-Fn-F8.";
@@ -383,3 +383,6 @@
 "Стосується лише запису з однією косою рискою. Запис із нулем попереду, як 03/11, і з двома косими рисками, як 12/3/4, правило не чіпає." = "Applies only to entries with a single slash. Entries with a leading zero, like 03/11, or with two slashes, like 12/3/4, are left as they are.";
 "Натисніть правило, щоб створити власне перевизначення. Власний запис із таким самим словом має пріоритет." = "Click a rule to create a custom override. A custom entry with the same word takes priority.";
 "Відкрити коротку інструкцію для Mac." = "Open the short guide for Mac.";
+"Ірина" = "Iryna";
+"Дикторка Ірина Басараб; записи — ГО «Право вибору»; модель — команда «Синтезатор української мови»" = "Narrator Iryna Basarab; recordings by NGO \"Pravo Vyboru\"; model by the \"Ukrainian Speech Synthesizer\" team";
+"Український голос. Дані розповсюджуються без змін; ліцензія забороняє похідні та комерційне використання." = "Ukrainian voice. Data is distributed unmodified; the license prohibits derivatives and commercial use.";
