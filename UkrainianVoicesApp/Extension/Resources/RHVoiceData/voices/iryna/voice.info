@@ -2,6 +2,6 @@ name=Iryna
 language=Ukrainian
 gender=female
 format=4
-revision=0
+revision=1
 msi_upgrade_code=cc1c060f-17d7-4bc7-b205-424d65c23019
 exe_upgrade_code=99ecbcca-da2b-4c82-9c6c-8ddaff4f2ed4
