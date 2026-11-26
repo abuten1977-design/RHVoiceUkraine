@@ -104,6 +104,8 @@
 "Додати запис до словника замін" = "Add entry to the replacement dictionary";
 "Додаткові мови" = "Additional languages";
 "Додає проміжок між словами для голосу %@." = "Adds a word gap for the %@ voice.";
+"Гучність голосу" = "Voice volume";
+"Робить голос %@ гучнішим або тихішим відносно гучності VoiceOver. 100%% не змінює гучність." = "Makes the %@ voice louder or quieter relative to the VoiceOver volume. 100%% leaves the volume unchanged.";
 "Допоміжні бібліотеки у складі рушія." = "Supporting libraries included in the engine.";
 "Доступна дія: Видалити голос." = "Available action: Delete voice.";
 "Доступна дія: Завантажити голос." = "Available action: Download voice.";

@@ -190,6 +190,23 @@ final class RHVoicePauseStrengthMigrationTests: XCTestCase {
         let noneObject = try JSONSerialization.jsonObject(with: noneData) as? [String: Any]
         XCTAssertEqual(noneObject?["sentencePause"] as? Double, 0)
     }
+
+    // Per-voice loudness: snapshots from builds without `voiceVolume` must
+    // decode to 1.0 (unchanged loudness), and a set value must round-trip.
+    func testDecodingSnapshotWithoutVoiceVolumeDefaultsToOne() throws {
+        let json = """
+        {"rate":0.5,"volume":1.0,"speedMultiplier":1.0,"wordGap":0.0,"pitch":1.0}
+        """
+        let settings = try JSONDecoder().decode(RHVoiceSpeechSettings.self, from: Data(json.utf8))
+        XCTAssertEqual(settings.voiceVolume, 1.0)
+    }
+
+    func testVoiceVolumeRoundTrips() throws {
+        let original = RHVoiceSpeechSettings(rate: 0.5, volume: 1.0, speedMultiplier: 1.0, sentencePauseStrength: .none, wordGap: 0.0, pitch: 1.0, voiceVolume: 1.5)
+        let decoded = try JSONDecoder().decode(RHVoiceSpeechSettings.self, from: JSONEncoder().encode(original))
+        XCTAssertEqual(decoded.voiceVolume, 1.5)
+        XCTAssertEqual(decoded.volume, 1.0)
+    }
 }
 
 private final class LockedSnapshot {

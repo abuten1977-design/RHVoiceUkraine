@@ -260,6 +260,7 @@ private struct VoiceSettingsState: Equatable {
     var sentencePauseStrength: RHVoicePauseStrength = .none
     var wordGap = 0.0
     var pitch = 1.0
+    var voiceVolume = 1.0
 
     func withSpeedMultiplier(_ value: Double) -> VoiceSettingsState {
         var copy = self
@@ -598,7 +599,8 @@ private final class ContentViewModel: ObservableObject {
                     speedMultiplier: Self.clampSpeedMultiplier(stored.settings.speedMultiplier),
                     sentencePauseStrength: stored.settings.sentencePauseStrength,
                     wordGap: Self.clampWordGap(stored.settings.wordGap),
-                    pitch: 1.0
+                    pitch: 1.0,
+                    voiceVolume: Self.clampVoiceVolume(stored.settings.voiceVolume)
                 ).neutralizedVoiceOverControlledSettings())
             }
             return (voice.identifier, ContentViewModel.loadStoredSettings(for: voice.identifier, fallbackRate: initialRate, fallbackVolume: initialVolume, fallbackSpeedMultiplier: initialSpeedMultiplier, fallbackSentencePauseStrength: initialSentencePauseStrength, fallbackWordGap: initialWordGap, fallbackPitch: snapshot.generalSettings.pitch))
@@ -1058,6 +1060,7 @@ private final class ContentViewModel: ObservableObject {
         normalizedSettings.useCustomSettings = true
         normalizedSettings.volume = 1.0
         normalizedSettings.pitch = 1.0
+        normalizedSettings.voiceVolume = Self.clampVoiceVolume(settings.voiceVolume)
         voiceSettingsByIdentifier[identifier] = normalizedSettings
         let prefix = voiceSettingsKeyPrefix(for: identifier)
         defaults.set(true, forKey: "\(prefix).useCustomSettings")
@@ -1071,6 +1074,7 @@ private final class ContentViewModel: ObservableObject {
         defaults.set(normalizedSettings.sentencePauseStrength.legacyMilliseconds, forKey: "\(prefix).sentencePause")
         defaults.set(Self.clampWordGap(normalizedSettings.wordGap), forKey: "\(prefix).wordGap")
         defaults.set(normalizedSettings.pitch, forKey: "\(prefix).pitch")
+        defaults.set(normalizedSettings.voiceVolume, forKey: "\(prefix).voiceVolume")
         persistSharedSnapshot()
     }
 
@@ -1087,7 +1091,7 @@ private final class ContentViewModel: ObservableObject {
             text: text,
             voiceName: voiceName,
             rate: currentSettings.speedMultiplier,
-            volume: 1.0,
+            volume: Self.clampVoiceVolume(currentSettings.voiceVolume),
             pitch: 1.0,
             onFinish: { [weak self] in
                 guard let self else { return }
@@ -1186,7 +1190,8 @@ private final class ContentViewModel: ObservableObject {
                         speedMultiplier: Self.clampSpeedMultiplier(state.speedMultiplier),
                         sentencePauseStrength: state.sentencePauseStrength,
                         wordGap: Self.clampWordGap(state.wordGap),
-                        pitch: 1.0
+                        pitch: 1.0,
+                        voiceVolume: Self.clampVoiceVolume(state.voiceVolume)
                     )
                 )
             )
@@ -1240,7 +1245,8 @@ private final class ContentViewModel: ObservableObject {
                 fallback: fallbackSentencePauseStrength
             ),
             wordGap: Self.clampWordGap(defaults.object(forKey: "\(prefix).wordGap") as? Double ?? fallbackWordGap),
-            pitch: 1.0
+            pitch: 1.0,
+            voiceVolume: Self.clampVoiceVolume(defaults.object(forKey: "\(prefix).voiceVolume") as? Double ?? 1.0)
         )
     }
 
@@ -1258,6 +1264,14 @@ private final class ContentViewModel: ObservableObject {
 
     private static func clampBaselineMultiplier(_ value: Double) -> Double {
         min(max(value, 0.5), 2.0)
+    }
+
+    /// Range of the per-voice loudness slider; the engine caps volume at 2.0
+    /// (`params.cpp` MAX_VOLUME) and adds its limiter above 1.0.
+    static let voiceVolumeRange: ClosedRange<Double> = 0.5...2.0
+
+    fileprivate static func clampVoiceVolume(_ value: Double) -> Double {
+        min(max(value, voiceVolumeRange.lowerBound), voiceVolumeRange.upperBound)
     }
 
     private static func clampWordGap(_ value: Double) -> Double {
@@ -2855,6 +2869,15 @@ private struct VoiceSettingsScreen: View {
                     step: 10,
                     valueText: String(format: NSLocalizedString("%@ мс", comment: ""), String(Int(settings.wordGap))),
                     hint: String(format: NSLocalizedString("Додає проміжок між словами для голосу %@.", comment: ""), voice.displayName)
+                )
+
+                sliderRow(
+                    title: NSLocalizedString("Гучність голосу", comment: ""),
+                    value: settingBinding(\.voiceVolume),
+                    range: ContentViewModel.voiceVolumeRange,
+                    step: 0.05,
+                    valueText: "\(Int((settings.voiceVolume * 100).rounded()))%",
+                    hint: String(format: NSLocalizedString("Робить голос %@ гучнішим або тихішим відносно гучності VoiceOver. 100%% не змінює гучність.", comment: ""), voice.displayName)
                 )
             }
 

@@ -253,18 +253,24 @@ struct RHVoiceSpeechSettings: Codable, Equatable {
     var sentencePauseStrength: RHVoicePauseStrength
     var wordGap: Double
     var pitch: Double
+    /// Per-voice loudness multiplier set in the app (1.0 = unchanged).
+    /// Separate from `volume`, which is kept neutral because VoiceOver owns
+    /// system volume; a new key means stale pre-May `volume` values can never
+    /// come back. The extension multiplies VoiceOver's volume by this value.
+    var voiceVolume: Double
 
-    init(rate: Double, volume: Double, speedMultiplier: Double, sentencePauseStrength: RHVoicePauseStrength, wordGap: Double, pitch: Double) {
+    init(rate: Double, volume: Double, speedMultiplier: Double, sentencePauseStrength: RHVoicePauseStrength, wordGap: Double, pitch: Double, voiceVolume: Double = 1.0) {
         self.rate = rate
         self.volume = volume
         self.speedMultiplier = speedMultiplier
         self.sentencePauseStrength = sentencePauseStrength
         self.wordGap = wordGap
         self.pitch = pitch
+        self.voiceVolume = voiceVolume
     }
 
     private enum CodingKeys: String, CodingKey {
-        case rate, volume, speedMultiplier, sentencePauseStrength, sentencePause, wordGap, pitch
+        case rate, volume, speedMultiplier, sentencePauseStrength, sentencePause, wordGap, pitch, voiceVolume
     }
 
     init(from decoder: Decoder) throws {
@@ -291,6 +297,8 @@ struct RHVoiceSpeechSettings: Codable, Equatable {
         }
         wordGap         = (try? c.decode(Double.self, forKey: .wordGap)) ?? 0.0
         pitch           = (try? c.decode(Double.self, forKey: .pitch)) ?? 1.0
+        // Optional: snapshots written by builds without this key decode to 1.0.
+        voiceVolume     = (try? c.decode(Double.self, forKey: .voiceVolume)) ?? 1.0
     }
 
     func encode(to encoder: Encoder) throws {
@@ -304,6 +312,7 @@ struct RHVoiceSpeechSettings: Codable, Equatable {
         try c.encode(sentencePauseStrength.legacyMilliseconds, forKey: .sentencePause)
         try c.encode(wordGap, forKey: .wordGap)
         try c.encode(pitch, forKey: .pitch)
+        try c.encode(voiceVolume, forKey: .voiceVolume)
     }
 
     static let recommended = RHVoiceSpeechSettings(
@@ -413,6 +422,7 @@ enum RHVoiceSharedSettingsStore {
                 defaults.set(perVoice.settings.sentencePauseStrength.legacyMilliseconds, forKey: "\(prefix).sentencePause")
                 defaults.set(perVoice.settings.wordGap, forKey: "\(prefix).wordGap")
                 defaults.set(perVoice.settings.pitch, forKey: "\(prefix).pitch")
+                defaults.set(perVoice.settings.voiceVolume, forKey: "\(prefix).voiceVolume")
             }
         }
 
@@ -470,7 +480,8 @@ enum RHVoiceSharedSettingsStore {
                             fallback: general.sentencePauseStrength
                         ),
                         wordGap: defaults?.object(forKey: "\(prefix).wordGap") as? Double ?? general.wordGap,
-                        pitch: defaults?.object(forKey: "\(prefix).pitch") as? Double ?? general.pitch
+                        pitch: defaults?.object(forKey: "\(prefix).pitch") as? Double ?? general.pitch,
+                        voiceVolume: defaults?.object(forKey: "\(prefix).voiceVolume") as? Double ?? 1.0
                     )
                     return (descriptor.identifier, RHVoicePerVoiceSettings(useCustomSettings: custom, settings: settings))
                 }

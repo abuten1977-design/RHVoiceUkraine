@@ -458,7 +458,11 @@ public final class UkrainianSpeechSynthesizer: AVSpeechSynthesisProviderAudioUni
         let accelerator = Self.clampSpeedMultiplier(voiceSettings.speedMultiplier)
         let finalRate = Self.clampRate(mappedRate * accelerator)
         let effectiveVolume = ssmlVolume ?? 1.0
-        let finalVolume = Self.clampVolume(effectiveVolume)
+        // Per-voice loudness from the app multiplies VoiceOver's volume, the
+        // same way the accelerator multiplies VoiceOver's rate. VoiceOver at
+        // 100% sends 0 dB (1.0), so this is the only way to go above it.
+        let voiceVolume = Self.clampVoiceVolume(voiceSettings.voiceVolume)
+        let finalVolume = Self.clampVolume(effectiveVolume * voiceVolume)
         let effectivePitch = Self.clampPitch(ssmlPitch ?? 1.0)
         let sentencePauseStrength = voiceSettings.sentencePauseStrength
         let wordGapMs = Int(Self.clampWordGap(voiceSettings.wordGap).rounded())
@@ -476,7 +480,7 @@ public final class UkrainianSpeechSynthesizer: AVSpeechSynthesisProviderAudioUni
         Self.logApostropheEncoding(label: "final-engine-input", ssml: synthesisText)
 
         #if DEBUG
-        rhLog("synth: voice=\(profileName) ssmlRate=\(String(format: "%.1f", effectiveRatePercent))% mapped=\(String(format: "%.2f", mappedRate)) accelerator=\(String(format: "%.2f", accelerator)) final=\(String(format: "%.2f", finalRate)) vol=\(String(format: "%.2f", finalVolume)) pitch=\(String(format: "%.2f", effectivePitch)) pauseStrength=\(sentencePauseStrength.rawValue) wordGapMs=\(wordGapMs)")
+        rhLog("synth: voice=\(profileName) ssmlRate=\(String(format: "%.1f", effectiveRatePercent))% mapped=\(String(format: "%.2f", mappedRate)) accelerator=\(String(format: "%.2f", accelerator)) final=\(String(format: "%.2f", finalRate)) voiceVol=\(String(format: "%.2f", voiceVolume)) vol=\(String(format: "%.2f", finalVolume)) pitch=\(String(format: "%.2f", effectivePitch)) pauseStrength=\(sentencePauseStrength.rawValue) wordGapMs=\(wordGapMs)")
         os_log(.info, log: paramLog, "PARAMS ssmlRatePct=%.1f mappedRate=%.2f accelerator=%.2f finalRate=%.2f vol=%.2f pitch=%.2f pauseStrength=%{public}@ useCustom=%d wordGapMs=%d", effectiveRatePercent, mappedRate, accelerator, finalRate, finalVolume, effectivePitch, sentencePauseStrength.rawValue, (accelerator != 1.0 || ssmlPitch != nil || wordGapMs > 0 || sentencePauseStrength != .none) ? 1 : 0, wordGapMs)
         fputs(String(format: "PARAMS ssmlRatePct=%.1f mappedRate=%.2f accelerator=%.2f finalRate=%.2f vol=%.2f pitch=%.2f pauseStrength=%@ useCustom=%d wordGapMs=%d\n", effectiveRatePercent, mappedRate, accelerator, finalRate, finalVolume, effectivePitch, sentencePauseStrength.rawValue, (accelerator != 1.0 || ssmlPitch != nil || wordGapMs > 0 || sentencePauseStrength != .none) ? 1 : 0, wordGapMs), stderr)
         #endif
@@ -650,6 +654,10 @@ public final class UkrainianSpeechSynthesizer: AVSpeechSynthesisProviderAudioUni
 
     private static func clampVolume(_ value: Double) -> Double {
         min(max(value, 0.0), 2.0)
+    }
+
+    private static func clampVoiceVolume(_ value: Double) -> Double {
+        min(max(value, 0.5), 2.0)
     }
 
     private static func clampPitch(_ value: Double) -> Double {
