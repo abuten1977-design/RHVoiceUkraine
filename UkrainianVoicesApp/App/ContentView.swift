@@ -2852,7 +2852,7 @@ private struct VoiceSettingsScreen: View {
                     range: 0.8...1.6,
                     step: 0.05,
                     valueText: multiplierText(settings.speedMultiplier),
-                    hint: String(format: NSLocalizedString("Точно налаштовує множник темпу для голосу %@. 1.0x не змінює системну швидкість VoiceOver.", comment: ""), voice.displayName)
+                    hint: String(format: NSLocalizedString("Точно налаштовує множник темпу для голосу %@. 100%% не змінює системну швидкість VoiceOver.", comment: ""), voice.displayName)
                 )
 
                 Picker("Пауза після розділових знаків", selection: sentencePauseStrengthBinding) {
@@ -2944,7 +2944,7 @@ private struct VoiceSettingsScreen: View {
     }
 
     private func multiplierText(_ value: Double) -> String {
-        String(format: "%.2fx", min(max(value, 0.8), 1.6))
+        "\(Int((min(max(value, 0.8), 1.6) * 100).rounded()))%"
     }
 
     private func nearestAcceleratorPreset(for value: Double) -> AcceleratorPreset {
