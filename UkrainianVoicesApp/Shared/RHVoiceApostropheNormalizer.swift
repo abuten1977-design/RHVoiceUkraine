@@ -442,7 +442,8 @@ enum RHVoiceApostropheNormalizer {
         // «грн» мусить узгодитись із числом ДО словника замін (нижче), бо там
         // заміна пласка і завжди дає «гривні» (борг 30.09.2026).
         let withCurrency = abbreviationsAsWords ? normalizeCurrencyAbbreviations(in: withAbbreviations) : withAbbreviations
-        let withPercent = normalizePercentSigns(in: withCurrency)
+        let withOblast = abbreviationsAsWords ? normalizeOblastAbbreviation(in: withCurrency) : withCurrency
+        let withPercent = normalizePercentSigns(in: withOblast)
         // First replace genuine phones. The phone pass uses the shared
         // classifier, so `+9 000.00` remains available for the money pass.
         let withPhones = phoneProcessing ? normalizePhones(in: withPercent, readingMode: phoneReadingMode) : withPercent
@@ -1746,6 +1747,33 @@ enum RHVoiceApostropheNormalizer {
             let minuteWords = integerToWords(minute, feminineLastGroup: true)
             let minuteNoun = nounForm(for: minute, one: "хвилина", few: "хвилини", many: "хвилин")
             return "\(hourPhrase) \(minuteWords) \(minuteNoun)"
+        }
+    }
+
+    /// «Київська обл.» → «Київська область». «обл.» неоднозначне («обл. рада» —
+    /// обласна), тому в словнику його немає (коміт 3f2fa347). Розгортаємо лише
+    /// одразу після назви області на -ська/-цька/-зька; відмінок — за закінченням
+    /// назви. Скарга тестера 28.11.2026, збірка 255.
+    /// Крапка скорочення лишається крапкою речення, якщо далі кінець тексту або
+    /// нове речення з великої літери.
+    private static func normalizeOblastAbbreviation(in text: String) -> String {
+        replacingMatches(
+            in: text,
+            pattern: #"(?<![\p{L}])(\p{L}+(?:ськ|цьк|зьк)(а|ої|ій|у|ою))\s+обл\.(?![\p{L}\p{N}])(?=(\s*$|\s+\p{Lu})?)"#,
+            options: []
+        ) { match, source in
+            guard let nameRange = Range(match.range(at: 1), in: source),
+                  let endingRange = Range(match.range(at: 2), in: source)
+            else { return nil }
+            let noun: String
+            switch source[endingRange] {
+            case "а", "у": noun = "область"
+            case "ої", "ій": noun = "області"
+            case "ою": noun = "областю"
+            default: return nil
+            }
+            let endsSentence = match.range(at: 3).location != NSNotFound
+            return "\(source[nameRange]) \(noun)\(endsSentence ? "." : "")"
         }
     }
 

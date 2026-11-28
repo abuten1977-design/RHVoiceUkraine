@@ -1748,6 +1748,27 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
         )
     }
 
+    func testOblastAfterRegionNameExpandsWithCase() {
+        // Скарга тестера 28.11.2026 (збірка 255): «Київська обл.» не розгорталось.
+        // Лише після назви області; «обл. рада» лишається (неоднозначне).
+        let cases: [(String, String)] = [
+            ("Київська обл.", "Київська область."),
+            ("3. просп. Перемоги, Київська обл.", "3. проспект Перемоги, Київська область."),
+            ("Живу в Київській обл., у місті Буча.", "Живу в Київській області, у місті Буча."),
+            ("Приїхав з Донецької обл. Тут спокійно.", "Приїхав з Донецької області. Тут спокійно."),
+            ("Їду на Закарпатську обл. завтра.", "Їду на Закарпатську область завтра."),
+            ("Пишаюся Львівською обл.", "Пишаюся Львівською областю."),
+            ("Засідання: обл. рада, обл. центр.", "Засідання: обл. рада, обл. центр."),
+        ]
+        for (input, expected) in cases {
+            XCTAssertEqual(RHVoiceApostropheNormalizer.normalizeInTextSegments(input), expected, "вхід: \(input)")
+        }
+        XCTAssertEqual(
+            RHVoiceApostropheNormalizer.normalizeInTextSegments("Київська обл.", abbreviationsAsWords: false),
+            "Київська обл."
+        )
+    }
+
     func testCorpus22CriticGuardsOf2026_10_19() {
         // 19.10.2026 прогін знайшов ці поломки нових правил; тепер — сторожі.
         let cases: [(String, String)] = [
