@@ -696,11 +696,11 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
     func testGluedPrepositionBeforeTimeIsStillRecognised() {
         XCTAssertEqual(
             RHVoiceApostropheNormalizer.normalizeInTextSegments("ієї, 6вересня р.о21:23, Надіслано"),
-            "ієї, 6вересня р.о двадцять першій двадцять три, Надіслано"
+            "ієї, шосте вересня о двадцять першій двадцять три, Надіслано"
         )
         XCTAssertEqual(
             RHVoiceApostropheNormalizer.normalizeInTextSegments("5червня р.о10:43"),
-            "5червня р.о десятій сорок три"
+            "п'яте червня о десятій сорок три"
         )
         // «о» всередині слова не відривається: це не прийменник.
         XCTAssertEqual(
@@ -1746,6 +1746,20 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
             RHVoiceApostropheNormalizer.normalizeInTextSegments("Купив 2 кг яблук", abbreviationsAsWords: false),
             "Купив 2 кг яблук"
         )
+    }
+
+    func testGluedMonthAndYearMarkWithoutYearInMessages() {
+        // Рішення Андрія 28.11.2026: «6вересня р.о21:23» → «шосте вересня о …», «р.» без року не вимовляти.
+        let cases: [(String, String)] = [
+            ("написати, ієї, 6вересня р.о21:23, Отримано", "написати, ієї, шосте вересня о двадцять першій двадцять три, Отримано"),
+            ("5червня р.о10:43", "п'яте червня о десятій сорок три"),
+            ("6 вересня 2026 р.", "шосте вересня дві тисячі двадцять шостого року"),
+            ("6вересня 2025 р.", "шосте вересня дві тисячі двадцять п'ятого року"),
+            ("6 вересня", "шосте вересня"),
+        ]
+        for (input, expected) in cases {
+            XCTAssertEqual(RHVoiceApostropheNormalizer.normalizeInTextSegments(input), expected, "вхід: \(input)")
+        }
     }
 
     func testTimeAfterPrepositionIsShortLocative() {

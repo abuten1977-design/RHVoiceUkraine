@@ -766,8 +766,31 @@ enum RHVoiceApostropheNormalizer {
         // «… шостого року року» (замір на Маці, `mac_probe_2026-10-08`).
         // 19.10.2026 (корпус 2.2): «2026-10-08» — так дату пишуть програми на Маці
         // (рік-місяць-день). Читаємо як звичайну дату; невалідна лишається цифрами.
-        let withIsoDates = replacingMatches(
+        // Замір 08.09.2026 (повідомлення в месенджері, iOS 26/27): VoiceOver віддає
+        // «6вересня р.о21:23» — число злипле з місяцем, а «р.» стоїть БЕЗ року.
+        // Звучало «шість вересня р». Рішення Андрія 28.11.2026: «шосте вересня»,
+        // «р.» без року не вимовляти. Лише повна назва місяця в родовому відмінку.
+        let withUngluedMonths = replacingMatches(
             in: text,
+            pattern: #"(?<![\p{L}\p{N}.,])([0-9]{1,2})\s*(січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня)(?![\p{L}])(\s*р\.)?"#,
+            options: [.caseInsensitive]
+        ) { match, source in
+            guard
+                let dayRange = Range(match.range(at: 1), in: source),
+                let monthRange = Range(match.range(at: 2), in: source)
+            else { return nil }
+            let droppedYearMark = match.range(at: 3).location != NSNotFound
+            // Без «р.» і з пробілом — нічого не міняємо, далі працює звичайне правило.
+            if !droppedYearMark,
+               let whole = Range(match.range, in: source),
+               source[whole].contains(" ") {
+                return nil
+            }
+            return "\(source[dayRange]) \(source[monthRange])\(droppedYearMark ? " " : "")"
+        }
+
+        let withIsoDates = replacingMatches(
+            in: withUngluedMonths,
             pattern: #"(?<![\p{L}\p{N}.,\-_])([1-2][0-9]{3})-([0-9]{2})-([0-9]{2})(?![\p{L}\p{N}_]|-[0-9]|\.[A-Za-z])"#,
             options: []
         ) { match, source in
