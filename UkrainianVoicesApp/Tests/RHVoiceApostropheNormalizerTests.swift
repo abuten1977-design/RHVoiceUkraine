@@ -696,11 +696,11 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
     func testGluedPrepositionBeforeTimeIsStillRecognised() {
         XCTAssertEqual(
             RHVoiceApostropheNormalizer.normalizeInTextSegments("ієї, 6вересня р.о21:23, Надіслано"),
-            "ієї, 6вересня р.о двадцять перша година двадцять три хвилини, Надіслано"
+            "ієї, 6вересня р.о двадцять першій двадцять три, Надіслано"
         )
         XCTAssertEqual(
             RHVoiceApostropheNormalizer.normalizeInTextSegments("5червня р.о10:43"),
-            "5червня р.о десята година сорок три хвилини"
+            "5червня р.о десятій сорок три"
         )
         // «о» всередині слова не відривається: це не прийменник.
         XCTAssertEqual(
@@ -1722,7 +1722,7 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
             ("вул. 8 Березня", "вулиця восьмого березня"),
             ("Масштаб 1:50 000.", "Масштаб один до п'ятдесяти тисяч."),
             ("Співвідношення 21:09 у тексті.", "Співвідношення двадцять один до дев'яти у тексті."),
-            ("Зустріч о 21:09", "Зустріч о двадцять перша година дев'ять хвилин"),
+            ("Зустріч о 21:09", "Зустріч о двадцять першій нуль дев'ять"),
             ("Ключ API недійсний", "Ключ ей пі ай недійсний"),
             ("пере\u{00AD}вірка", "перевірка"),
             ("Телефон 97 148 98 92", "Телефон 97 148 98 92"),
@@ -1745,6 +1745,27 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
         XCTAssertEqual(
             RHVoiceApostropheNormalizer.normalizeInTextSegments("Купив 2 кг яблук", abbreviationsAsWords: false),
             "Купив 2 кг яблук"
+        )
+    }
+
+    func testTimeAfterPrepositionIsShortLocative() {
+        // Рішення Андрія 28.11.2026: після «о/об» час коротко, у місцевому відмінку.
+        let cases: [(String, String)] = [
+            ("Почнемо о 9:30.", "Почнемо о дев'ятій тридцять."),
+            ("Підйом о 8:00.", "Підйом о восьмій."),
+            ("Дзвінок о 11:05.", "Дзвінок об одинадцятій нуль п'ять."),
+            ("Зустріч о 21:23.", "Зустріч о двадцять першій двадцять три."),
+            ("Поїзд о 17:01.", "Поїзд о сімнадцятій нуль одна."),
+            ("Об 11:00 нарада.", "Об одинадцятій нарада."),
+            ("О 0:30 спав.", "О нуль годин тридцять хвилин спав."),
+            ("Тривалість 1:05", "Тривалість 1:05"),
+        ]
+        for (input, expected) in cases {
+            XCTAssertEqual(RHVoiceApostropheNormalizer.normalizeInTextSegments(input), expected, "вхід: \(input)")
+        }
+        XCTAssertEqual(
+            RHVoiceApostropheNormalizer.normalizeInTextSegments("Почнемо о 9:30.", timeAsWords: false),
+            "Почнемо о 9:30."
         )
     }
 

@@ -1705,9 +1705,47 @@ enum RHVoiceApostropheNormalizer {
             options: []
         ) { _, _ in "о " }
 
+        // Рішення Андрія 28.11.2026: після «о/об» — коротко, як говорять:
+        // «о 9:30» → «о дев'ятій тридцять», «о 8:00» → «о восьмій»,
+        // «о 11:05» → «об одинадцятій нуль п'ять» («об» перед голосною).
+        // Нульова година сюди не йде — її читає загальне правило нижче.
+        let withPreposition = replacingMatches(
+            in: unglued,
+            pattern: #"(?<![\p{L}])([Оо])(?:б)?\s+([0-9]{1,2})\s*(?::|двокрапка)\s*([0-9]{2})(?![\p{L}\p{N}:])"#,
+            options: []
+        ) { match, source in
+            guard
+                let prepRange = Range(match.range(at: 1), in: source),
+                let hourRange = Range(match.range(at: 2), in: source),
+                let minuteRange = Range(match.range(at: 3), in: source),
+                let hour = Int(String(source[hourRange])),
+                let minute = Int(String(source[minuteRange])),
+                (1...23).contains(hour),
+                (0...59).contains(minute),
+                let nominative = hourOrdinalFeminine(hour)
+            else { return nil }
+            // Місцевий відмінок: змінюється лише останнє слово («двадцять перша» →
+            // «двадцять першій»), закінчення «-а/-я» → «-ій».
+            var words = nominative.split(separator: " ").map(String.init)
+            guard var last = words.popLast(), let ending = last.last, ending == "а" || ending == "я" else { return nil }
+            last.removeLast()
+            words.append(last + "ій")
+            let hourLocative = words.joined(separator: " ")
+            let prepLetter = String(source[prepRange])
+            let startsWithVowel = hourLocative.first.map { "аеєиіїоуюя".contains($0) } ?? false
+            let preposition = startsWithVowel ? prepLetter + "б" : prepLetter
+            if minute == 0 {
+                return "\(preposition) \(hourLocative)"
+            }
+            let minuteWords = integerToWords(minute, feminineLastGroup: true)
+            return minute < 10
+                ? "\(preposition) \(hourLocative) нуль \(minuteWords)"
+                : "\(preposition) \(hourLocative) \(minuteWords)"
+        }
+
         // ГГ:ХХ, ГГ 0-23, ХХ рівно 2 цифри (інакше це не час, напр. рахунок «3:1»).
         return replacingMatches(
-            in: unglued,
+            in: withPreposition,
             // iOS при увiмкненiй пунктуацiї замiнює «:» словом «двокрапка»
             // (замiр 24.08.2026: «8 14 двокрапка 30»), i правило мовчало —
             // це й був давнiй баг «14:30». Ловимо обидвi форми.
