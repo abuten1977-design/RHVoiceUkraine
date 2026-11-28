@@ -307,7 +307,7 @@
 "Технічна інформація: %@." = "Technical information: %@.";
 "Торкніться правила, щоб створити власне перевизначення. Власний запис із таким самим словом має пріоритет." = "Tap a rule to create a custom override. A custom entry with the same word takes priority.";
 "Точний запис, який треба замінити." = "The exact entry to replace.";
-"Точно налаштовує множник темпу для голосу %@. 100%% не змінює системну швидкість VoiceOver." = "Precisely adjusts the rate multiplier for the %@ voice. 100%% does not change the VoiceOver system rate.";
+"Точно налаштовує множник темпу для голосу %@. 1.0x не змінює системну швидкість VoiceOver." = "Precisely adjusts the rate multiplier for the %@ voice. 1.0x does not change the VoiceOver system rate.";
 "Трохи швидше" = "A bit faster";
 "Тут можна задати, як читати будь-яке слово: скорочення, абревіатуру, ім'я чи назву." = "Here you can set how any word is read: an abbreviation, acronym, name, or title.";
 "У головному списку застосунку переконайтесь, що потрібні голоси RHVoice позначені як доступні. Кнопка «Прослухати» у налаштуваннях кожного голосу дає швидку перевірку звучання." = "In the app's main list, make sure the needed RHVoice voices are marked as available. The Play sample button in each voice's settings gives a quick sound check.";
