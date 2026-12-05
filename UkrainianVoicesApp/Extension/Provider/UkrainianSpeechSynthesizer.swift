@@ -134,6 +134,8 @@ public final class UkrainianSpeechSynthesizer: AVSpeechSynthesisProviderAudioUni
             primaryLanguages: ["uk-UA"], supportedLanguages: ["uk-UA"]),
         AVSpeechSynthesisProviderVoice(name: "IrynaPro", identifier: "com.rhvoice.UkrainianVoices.irynapro",
             primaryLanguages: ["uk-UA"], supportedLanguages: ["uk-UA"]),
+        AVSpeechSynthesisProviderVoice(name: "IrynaPro2", identifier: "com.rhvoice.UkrainianVoices.irynapro2",
+            primaryLanguages: ["uk-UA"], supportedLanguages: ["uk-UA"]),
     ]
     private static var didLogNumberDiagActiveBuild = false
 
