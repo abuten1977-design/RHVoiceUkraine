@@ -58,8 +58,7 @@ enum RHVoiceSharedSettings {
         .init(name: "Natalia", identifier: "com.rhvoice.UkrainianVoices.natalia", language: "uk-UA", profileName: "Natalia", sampleText: "Привіт! Це тест голосу Наталія."),
         .init(name: "Volodymyr", identifier: "com.rhvoice.UkrainianVoices.volodymyr", language: "uk-UA", profileName: "Volodymyr", sampleText: "Привіт! Це тест голосу Володимир."),
         .init(name: "Iryna", identifier: "com.rhvoice.UkrainianVoices.iryna", language: "uk-UA", profileName: "Iryna", sampleText: "Привіт! Це тест голосу Ірина."),
-        .init(name: "IrynaNova", identifier: "com.rhvoice.UkrainianVoices.irynanova", language: "uk-UA", profileName: "IrynaNova", sampleText: "Привіт! Це тест голосу Ірина Нова."),
-        .init(name: "IrynaPro", identifier: "com.rhvoice.UkrainianVoices.irynapro", language: "uk-UA", profileName: "IrynaPro", sampleText: "Привіт! Це тест голосу Ірина Про."),
+        .init(name: "IrynaNova16", identifier: "com.rhvoice.UkrainianVoices.irynanova16", language: "uk-UA", profileName: "IrynaNova16", sampleText: "Привіт! Це тест голосу Ірина Нова шістнадцять."),
         .init(name: "IrynaPro2", identifier: "com.rhvoice.UkrainianVoices.irynapro2", language: "uk-UA", profileName: "IrynaPro2", sampleText: "Привіт! Це тест голосу Ірина Про два.")
     ]
 

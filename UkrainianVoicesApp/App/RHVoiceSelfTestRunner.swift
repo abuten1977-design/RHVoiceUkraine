@@ -46,8 +46,7 @@ enum RHVoiceSelfTestRunner {
             ("Natalia", "Привіт! Це тест голосу Наталія."),
             ("Volodymyr", "Привіт! Це тест голосу Володимир."),
             ("Iryna", "Привіт! Це тест голосу Ірина."),
-            ("IrynaNova", "Привіт! Це тест голосу Ірина Нова."),
-            ("IrynaPro", "Привіт! Це тест голосу Ірина Про."),
+            ("IrynaNova16", "Привіт! Це тест голосу Ірина Нова шістнадцять."),
             ("IrynaPro2", "Привіт! Це тест голосу Ірина Про два.")
         ]
         let clipDirectory = ProcessInfo.processInfo.environment["RHVOICE_SELFTEST_CLIP_DIR"]
