@@ -791,6 +791,37 @@ final class RHVoiceApostropheNormalizerTests: XCTestCase {
         )
     }
 
+    // 08.12.2026: рушій переводить слово в малі літери до англійського розбору,
+    // і ціле «iMessage» звучить «аймеадж», «AppleVis» — «ельвіс» (замір приладом
+    // і рушієм NVDA). Розрізані частини рушій знає.
+    func testCamelCaseLatinWordsAreSplitAtCapitals() {
+        let split: [(String, String)] = [
+            ("Надіслати в iMessage.", "Надіслати в i Message."),
+            ("Форум AppleVis для незрячих", "Форум Apple Vis для незрячих"),
+            ("WhatsApp, GitHub і FaceTime", "Whats App, Git Hub і Face Time"),
+            ("Купив iPhone-а", "Купив i Phone-а"),
+            ("ChatGPT", #"Chat <say-as interpret-as="characters">GPT</say-as>"#),
+        ]
+        for (input, expected) in split {
+            XCTAssertEqual(RHVoiceApostropheNormalizer.normalizeInTextSegments(input), expected, "вхід: \(input)")
+        }
+        let untouched = [
+            "iOS", "macOS", "iPadOS", "DeepL", "PhD", "McDonald", "mAh", "kHz", "RHVoice",
+            "www.YouTube.com", "user@iCloud.com", "#ThankYou", "iOS26", "Привіт, світе.",
+            "1013 hPa і 101 kPa", "NaCl", "MHz",
+        ]
+        for input in untouched {
+            XCTAssertEqual(RHVoiceApostropheNormalizer.normalizeInTextSegments(input), input, "вхід: \(input)")
+        }
+        // Словник замін іде раніше і лишається головним.
+        XCTAssertEqual(RHVoiceApostropheNormalizer.normalizeInTextSegments("WiFi"), "вай-фай")
+        // Частини розрізаного слова теж проходять словник.
+        XCTAssertEqual(RHVoiceApostropheNormalizer.normalizeInTextSegments("HomeWiFi"), "Home вай-фай")
+        // Усередині <say-as> слово не ріжемо.
+        let spelled = #"<speak><say-as interpret-as="characters">iPhone</say-as></speak>"#
+        XCTAssertEqual(RHVoiceApostropheNormalizer.normalizeInTextSegments(spelled), spelled)
+    }
+
     func testLatinAbbreviationsWithDigitsAreNotTouched() {
         XCTAssertEqual(
             RHVoiceApostropheNormalizer.normalizeInTextSegments("Стандарт 4G і iOS26 тут."),

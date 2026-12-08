@@ -336,6 +336,8 @@ enum RHVoiceApostropheNormalizer {
         var tagSegment = ""
         var insideTag = false
         var preserveTelephoneSayAsText = false
+        // Текст усередині <say-as> (наприклад, «читати по літерах») не розрізаємо на слова.
+        var sayAsDepth = 0
 
         for character in ssml {
             if insideTag {
@@ -343,9 +345,14 @@ enum RHVoiceApostropheNormalizer {
                 if character == ">" {
                     output += preserveTelephoneSayAsText
                         ? textSegment
-                        : normalizeTextSegment(textSegment, datesAsWords: datesAsWords, timeAsWords: timeAsWords, abbreviationsAsWords: abbreviationsAsWords, abbreviationDictionaryEnabled: abbreviationDictionaryEnabled, abbreviationDictionaryEntries: abbreviationDictionaryEntries, phoneProcessing: phoneProcessing, phoneReadingMode: phoneReadingMode, slashFractionsAsWords: slashFractionsAsWords)
+                        : normalizeTextSegment(textSegment, datesAsWords: datesAsWords, timeAsWords: timeAsWords, abbreviationsAsWords: abbreviationsAsWords, abbreviationDictionaryEnabled: abbreviationDictionaryEnabled, abbreviationDictionaryEntries: abbreviationDictionaryEntries, phoneProcessing: phoneProcessing, phoneReadingMode: phoneReadingMode, slashFractionsAsWords: slashFractionsAsWords, splitCamelCase: sayAsDepth == 0)
                     textSegment.removeAll(keepingCapacity: true)
                     output += tagSegment
+                    if isClosingSayAsTag(tagSegment) {
+                        sayAsDepth = max(0, sayAsDepth - 1)
+                    } else if isOpeningSayAsTag(tagSegment) {
+                        sayAsDepth += 1
+                    }
                     if !phoneProcessing {
                         if isClosingTelephoneSayAsTag(tagSegment) {
                             preserveTelephoneSayAsText = false
@@ -367,13 +374,21 @@ enum RHVoiceApostropheNormalizer {
         if insideTag {
             output += (preserveTelephoneSayAsText
                 ? textSegment
-                : normalizeTextSegment(textSegment, datesAsWords: datesAsWords, timeAsWords: timeAsWords, abbreviationsAsWords: abbreviationsAsWords, abbreviationDictionaryEnabled: abbreviationDictionaryEnabled, abbreviationDictionaryEntries: abbreviationDictionaryEntries, phoneProcessing: phoneProcessing, phoneReadingMode: phoneReadingMode, slashFractionsAsWords: slashFractionsAsWords)) + tagSegment
+                : normalizeTextSegment(textSegment, datesAsWords: datesAsWords, timeAsWords: timeAsWords, abbreviationsAsWords: abbreviationsAsWords, abbreviationDictionaryEnabled: abbreviationDictionaryEnabled, abbreviationDictionaryEntries: abbreviationDictionaryEntries, phoneProcessing: phoneProcessing, phoneReadingMode: phoneReadingMode, slashFractionsAsWords: slashFractionsAsWords, splitCamelCase: sayAsDepth == 0)) + tagSegment
         } else {
             output += preserveTelephoneSayAsText
                 ? textSegment
-                : normalizeTextSegment(textSegment, datesAsWords: datesAsWords, timeAsWords: timeAsWords, abbreviationsAsWords: abbreviationsAsWords, abbreviationDictionaryEnabled: abbreviationDictionaryEnabled, abbreviationDictionaryEntries: abbreviationDictionaryEntries, phoneProcessing: phoneProcessing, phoneReadingMode: phoneReadingMode, slashFractionsAsWords: slashFractionsAsWords)
+                : normalizeTextSegment(textSegment, datesAsWords: datesAsWords, timeAsWords: timeAsWords, abbreviationsAsWords: abbreviationsAsWords, abbreviationDictionaryEnabled: abbreviationDictionaryEnabled, abbreviationDictionaryEntries: abbreviationDictionaryEntries, phoneProcessing: phoneProcessing, phoneReadingMode: phoneReadingMode, slashFractionsAsWords: slashFractionsAsWords, splitCamelCase: sayAsDepth == 0)
         }
         return output
+    }
+
+    private static func isOpeningSayAsTag(_ tag: String) -> Bool {
+        tag.range(of: #"^<say-as\b[^>]*(?<!/)>$"#, options: [.regularExpression, .caseInsensitive]) != nil
+    }
+
+    private static func isClosingSayAsTag(_ tag: String) -> Bool {
+        tag.range(of: #"^</say-as\s*>$"#, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     private static func isOpeningTelephoneSayAsTag(_ tag: String) -> Bool {
@@ -417,7 +432,8 @@ enum RHVoiceApostropheNormalizer {
         abbreviationDictionaryEntries: [AbbreviationDictionaryEntry]? = nil,
         phoneProcessing: Bool = true,
         phoneReadingMode: RHVoicePhoneNumberReadingMode = .groups,
-        slashFractionsAsWords: Bool = true
+        slashFractionsAsWords: Bool = true,
+        splitCamelCase: Bool = true
     ) -> String {
         // ⭐Замір 29.09.2026 (iPhone 12, iOS 26.6.1): частину знаків VoiceOver
         // переписує СВОЇМИ словами ще до нас, і наші правила шукають запис,
@@ -470,10 +486,74 @@ enum RHVoiceApostropheNormalizer {
                   !isPureRomanNumeralToken(String(source[letters])) else { return nil }
             return "\(source[letters]) \(source[digits])"
         }
-        let withDictionary = abbreviationDictionaryEnabled
-            ? normalizeAbbreviationDictionary(in: withSplitLetterDigits, entries: abbreviationDictionaryEntries)
-            : withSplitLetterDigits
-        return normalizeLatinAbbreviations(in: withDictionary)
+        let dictionary: ((String) -> String)? = abbreviationDictionaryEnabled
+            ? { normalizeAbbreviationDictionary(in: $0, entries: abbreviationDictionaryEntries) }
+            : nil
+        let withDictionary = dictionary?(withSplitLetterDigits) ?? withSplitLetterDigits
+        // Після словника (там «WiFi» і власні записи користувача) і до правила
+        // абревіатур: хвіст «GPT» у «ChatGPT» має дійти до нього окремим словом.
+        // Частини розрізаного слова ще раз проходять словник («FaceID» → «Face» + запис «ID»).
+        let withCamelCaseSplit = splitCamelCase
+            ? splitCamelCaseLatinWords(in: withDictionary, dictionary: dictionary)
+            : withDictionary
+        return normalizeLatinAbbreviations(in: withCamelCaseSplit)
+    }
+
+    /// 08.12.2026: «iMessage» → «i Message», «AppleVis» → «Apple Vis».
+    /// Рушій 1.16.4 (і наш, і в NVDA) переводить слово в малі літери ДО англійського
+    /// розбору, межа на великій літері губиться, і незнайоме ціле слово англійський
+    /// модуль вгадує погано («імеадж», «ельвіс»). Розрізані частини він знає.
+    /// Не ріжемо: перед однією останньою великою літерою («DeepL», «PhD»), слова на «OS»
+    /// (окремо рушій читає «ас»), одиниці й формули, де жодна частина не довша двох літер
+    /// («kPa», «mmHg», «NaCl»), «Mc…», текст усередині <say-as>, а також адреси,
+    /// пошту і шляхи (сусідні «.», «/», «@», «_», «\»).
+    private static let camelCaseExcludedTokens: Set<String> = [
+        "mAh", "kHz", "MHz", "GHz", "THz", "kWh", "MWh", "GWh", "mWh", "kW", "MW", "mW", "dB", "dBm", "kB", "MB", "GB", "TB", "KiB", "MiB", "GiB"
+    ]
+
+    private static func splitCamelCaseLatinWords(in text: String, dictionary: ((String) -> String)?) -> String {
+        replacingMatches(
+            in: text,
+            pattern: #"(?<![\p{L}\p{N}_./@\\:#-])([A-Za-z]*[a-z][A-Z][A-Za-z]*)(?![\p{L}\p{N}_/@\\])(?!\.[\p{L}\p{N}])"#,
+            options: []
+        ) { match, source in
+            guard let range = Range(match.range(at: 1), in: source) else { return nil }
+            let token = String(source[range])
+            // «iPadOS» цілим рушій читає «айпейдоуз», розрізаним — гірше («ай падоуз»).
+            guard !camelCaseExcludedTokens.contains(token), !token.hasPrefix("Mc"), !token.hasSuffix("OS") else { return nil }
+            let parts = camelCaseParts(of: token)
+            guard parts.count > 1, parts.contains(where: { $0.count >= 3 }) else { return nil }
+            let split = parts.joined(separator: " ")
+            return dictionary?(split) ?? split
+        }
+    }
+
+    private static func camelCaseParts(of token: String) -> [String] {
+        let chars = Array(token)
+        var parts: [String] = []
+        var current = ""
+        for index in chars.indices {
+            let char = chars[index]
+            if index > 0, char.isUppercase {
+                let previous = chars[index - 1]
+                let nextIsLower = index + 1 < chars.count && chars[index + 1].isLowercase
+                // Межа перед великою: після малої, або всередині ряду великих перед «Xx».
+                let boundary = previous.isLowercase || (previous.isUppercase && nextIsLower)
+                if boundary {
+                    let tail = String(chars[index...])
+                    let tailIsAllUpper = tail.allSatisfy { $0.isUppercase }
+                    // Одна велика в кінці («DeepL») — лишаємо злитно.
+                    let keepGlued = tailIsAllUpper && tail.count == 1
+                    if !keepGlued {
+                        parts.append(current)
+                        current = ""
+                    }
+                }
+            }
+            current.append(char)
+        }
+        parts.append(current)
+        return parts
     }
 
     /// Dictionary substitutions are deliberately last among structured values:
