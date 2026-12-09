@@ -115,6 +115,20 @@ private let licenseItems: [LicenseItem] = [
         url: URL(string: "https://creativecommons.org/licenses/by-nc-nd/4.0/")
     ),
     .init(
+        title: "IrynaPro2",
+        license: "CC BY-NC-ND 4.0",
+        attribution: NSLocalizedString("Дикторка Ірина Басараб; записи — ГО «Право вибору»; модель — команда «Синтезатор української мови»", comment: ""),
+        note: NSLocalizedString("Український голос. Дані розповсюджуються без змін; ліцензія забороняє похідні та комерційне використання.", comment: ""),
+        url: URL(string: "https://creativecommons.org/licenses/by-nc-nd/4.0/")
+    ),
+    .init(
+        title: "IrynaNova16",
+        license: "CC BY-NC-ND 4.0",
+        attribution: NSLocalizedString("Дикторка Ірина Басараб; записи — ГО «Право вибору»; модель — ГО «Право вибору»", comment: ""),
+        note: NSLocalizedString("Український голос. Дані розповсюджуються без змін; ліцензія забороняє похідні та комерційне використання.", comment: ""),
+        url: URL(string: "https://creativecommons.org/licenses/by-nc-nd/4.0/")
+    ),
+    .init(
         title: NSLocalizedString("Англійські голоси: Ben, Clara, Sarah, Raj", comment: ""),
         license: "CMU / Festvox",
         attribution: NSLocalizedString("Carnegie Mellon University, корпус CMU ARCTIC", comment: ""),
